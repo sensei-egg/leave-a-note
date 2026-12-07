@@ -4,92 +4,668 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My 3D Tree</title>
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/minecraftia">
 <style>
-:root{--bg:#f6f1e7;--card:#fffaf0;--ink:#2a2420;--mute:#7a6f63;--line:#e3d9c8;--accent:#c0392b;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--card:#18212d;--ink:#f1ebe0;--mute:#9aa6b4;--line:#2a3646;--accent:#ff6b5b}}
-:root[data-theme="dark"]{--bg:#10161f;--card:#18212d;--ink:#f1ebe0;--mute:#9aa6b4;--line:#2a3646;--accent:#ff6b5b}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
-main{max-width:600px;margin:0 auto;padding:20px 16px 40px}
-#title{width:100%;font:inherit;font-size:1.7rem;font-weight:700;text-align:center;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--ink);padding:6px}
-.sub{text-align:center;color:var(--mute);font-size:.95rem;margin:6px 0 14px}
-.stage{position:relative;background:linear-gradient(#070b18,#16233f 70%,#1d2f52);border-radius:18px;overflow:hidden;border:1px solid var(--line);line-height:0}
-.stage canvas{width:100%;height:auto;display:block;image-rendering:pixelated;touch-action:pan-y;cursor:grab}
-.err{padding:30px;line-height:1.4;color:#f1ebe0;text-align:center}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
-.pal{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.pal button{font-size:1.6rem;width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
-.pal button.on{border-color:var(--accent);transform:scale(1.08)}
-#pad{image-rendering:pixelated;display:block;margin:0 auto;width:min(100%,260px);aspect-ratio:1;border:2px dashed var(--line);border-radius:18px;touch-action:none;cursor:crosshair;background:radial-gradient(circle,rgba(128,128,128,.18) 0 58%,transparent 59%),var(--bg)}
-.tools{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap}
-#sw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-#sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
-#sw button.on{border-color:var(--ink);transform:scale(1.18)}
-#tl button.on{border-color:var(--accent);font-weight:700}
-#pclr,#tl button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
-input.f{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
-.hint{color:var(--mute);font-size:.88rem;text-align:center;margin:10px 0 0}
-#note{min-height:48px;font-style:italic}
-.row{display:flex;gap:8px;margin-top:10px}
-.row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
-ul{list-style:none;margin:0;padding:0}
-li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
-li:last-child{border:0}
-li b{color:var(--accent)}
+@font-face {
+  font-family: 'Minecraftia';
+  src: url('https://cdn.jsdelivr.net/npm/typeface-minecraft@0.0.7/font/minecraft.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/npm/typeface-minecraft@0.0.7/font/minecraft.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --win-bg: #d4d0c8;
+  --win-light: #ffffff;
+  --win-midlight: #e8e4dc;
+  --win-shadow: #808080;
+  --win-dark: #404040;
+  --win-desk: #3a6ea5;
+  --win-title1: #0a246a;
+  --win-title2: #a6caf0;
+  --win-ink: #000000;
+  --win-mute: #404040;
+  --win-accent: #0a246a;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* {
+  box-sizing: border-box;
+  font-family: 'Minecraftia', 'Mojangles', monospace, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+}
+body {
+  margin: 0;
+  background-color: var(--win-desk);
+  background-image:
+    linear-gradient(45deg, rgba(0,0,0,0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0,0,0,0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.08) 75%);
+  background-size: 4px 4px;
+  color: var(--win-ink);
+  min-height: 100vh;
+}
+main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 14px 12px 32px;
+}
+
+/* WinME Window & Bevel Utilities */
+.win-window {
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  box-shadow: inset 1px 1px 0 var(--win-midlight), inset -1px -1px 0 var(--win-shadow), 3px 3px 0 rgba(0,0,0,0.35);
+  padding: 3px;
+}
+.win-titlebar {
+  background: linear-gradient(90deg, var(--win-title1), var(--win-title2));
+  color: #ffffff;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 1px 0 #000000;
+  user-select: none;
+}
+.win-title-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.win-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background: #2a9d8f;
+  border: 1px solid #fff;
+  box-shadow: inset -1px -1px 0 #0a3320;
+  flex-shrink: 0;
+}
+.win-controls {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.win-ctrl-btn {
+  width: 16px;
+  height: 14px;
+  padding: 0;
+  background: var(--win-bg);
+  color: var(--win-ink);
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-dark);
+  border-bottom: 1px solid var(--win-dark);
+  box-shadow: inset -1px -1px 0 var(--win-shadow);
+  font-size: 9px;
+  line-height: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+.win-ctrl-btn:active {
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  box-shadow: none;
+}
+.win-body {
+  padding: 10px;
+}
+.win-sunken {
+  border-top: 2px solid var(--win-shadow);
+  border-left: 2px solid var(--win-shadow);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-dark), inset -1px -1px 0 var(--win-midlight);
+}
+.win-group {
+  border: 1px solid var(--win-shadow);
+  box-shadow: 1px 1px 0 var(--win-light);
+  padding: 10px 8px 8px;
+  margin-top: 10px;
+  position: relative;
+}
+.win-group-label {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  background: var(--win-bg);
+  padding: 0 4px;
+  font-size: 0.72rem;
+  color: var(--win-ink);
+}
+
+/* WinME Push Buttons */
+button.win-btn, #pclr, #tl button, .row button {
+  background: var(--win-bg);
+  color: var(--win-ink);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  box-shadow: inset -1px -1px 0 var(--win-shadow);
+  border-radius: 0;
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+button.win-btn:active:not(:disabled), #pclr:active, #tl button:active, .row button:active:not(:disabled), #tl button.on {
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-shadow);
+  background: #c8c4bc;
+}
+#tl button.on {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+button.primary {
+  font-weight: bold;
+  outline: 1px solid #000;
+  outline-offset: -4px;
+}
+button:disabled {
+  color: var(--win-shadow);
+  text-shadow: 1px 1px 0 var(--win-light);
+  cursor: not-allowed;
+}
+
+#title {
+  width: 100%;
+  font-size: 1.25rem;
+  text-align: center;
+  background: #ffffff;
+  border-top: 2px solid var(--win-shadow);
+  border-left: 2px solid var(--win-shadow);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+  color: var(--win-ink);
+  padding: 6px 8px;
+  user-select: none;
+}
+.sub {
+  text-align: center;
+  color: var(--win-ink);
+  font-size: 0.78rem;
+  margin: 8px 0 10px;
+  line-height: 1.5;
+}
+.stage {
+  position: relative;
+  background: linear-gradient(#070b18, #16233f 70%, #1d2f52);
+  overflow: hidden;
+  line-height: 0;
+}
+.stage canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.stage.picking canvas { cursor: crosshair; }
+.err {
+  padding: 30px;
+  line-height: 1.4;
+  color: #f1ebe0;
+  text-align: center;
+}
+.panel {
+  margin-top: 12px;
+}
+.step-bar {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #ffffff;
+  background: var(--win-title1);
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border-top: 2px solid var(--win-shadow);
+  border-left: 2px solid var(--win-shadow);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  line-height: 1.4;
+}
+.pad-wrap {
+  width: min(100%, 260px);
+  margin: 0 auto;
+  padding: 4px;
+  background: var(--win-bg);
+}
+#pad {
+  image-rendering: pixelated;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: crosshair;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(-45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6e6e6 75%),
+    linear-gradient(-45deg, transparent 75%, #e6e6e6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  transition: opacity .2s;
+}
+#pad.locked { opacity: .55; pointer-events: none; }
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+.tools.locked { opacity: .5; pointer-events: none; }
+#sw, #bgSw {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#sw button, #bgSw button {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  cursor: pointer;
+  padding: 0;
+}
+#sw button.on, #bgSw button.on {
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  outline: 2px solid #000;
+  outline-offset: -4px;
+}
+input.f {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 0;
+  border-top: 2px solid var(--win-shadow);
+  border-left: 2px solid var(--win-shadow);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+  background: #ffffff;
+  color: var(--win-ink);
+  font-size: 0.82rem;
+}
+input.f:disabled {
+  background: var(--win-bg);
+  color: var(--win-shadow);
+}
+.hint {
+  color: var(--win-mute);
+  font-size: 0.74rem;
+  text-align: center;
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.row button { flex: 1; }
+
+/* WinME Status Bar */
+.win-statusbar {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--win-ink);
+}
+.win-status-cell {
+  flex: 1;
+  padding: 3px 6px;
+  border-top: 1px solid var(--win-shadow);
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* WinME Modal Dialog for Clicked Ornament */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+.modal-art {
+  width: 104px;
+  height: 104px;
+  image-rendering: pixelated;
+  display: block;
+  margin: 6px auto 12px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(-45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6e6e6 75%),
+    linear-gradient(-45deg, transparent 75%, #e6e6e6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+.modal-from {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--win-title1);
+  margin-bottom: 6px;
+}
+.modal-msg {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--win-ink);
+  word-break: break-word;
+  background: #ffffff;
+  padding: 10px;
+  min-height: 52px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+}
+.modal-actions button { flex: 1; }
 </style>
 </head>
 <body>
 <main>
-<input id="title" aria-label="Tree title" maxlength="40" value="My Christmas Tree">
-<p class="sub">Drag the tree to spin. Draw your own ornament, add a message, then tap the tree to hang it.</p>
-<div class="stage" id="stage"></div>
-<div class="panel">
-<canvas id="pad" width="16" height="16" aria-label="Draw your ornament here"></canvas>
-<div class="tools" id="tl"><button data-t="pen">Pen</button><button data-t="rect">Rectangle</button><button data-t="circ">Circle</button><button data-t="era">Erase</button><label><input type="checkbox" id="fl" checked> Fill</label></div>
-<div class="tools"><span id="sw"></span><button id="pclr">Clear</button></div>
-<input class="f" type="text" id="msg" maxlength="90" placeholder="Write a wish or message…">
-<input class="f" type="text" id="from" maxlength="24" placeholder="From (your name)">
-<p class="hint">Tap an ornament on the tree to read its message.</p>
-</div>
-<div class="panel"><div id="note">No ornament selected yet.</div>
-<div class="row"><button id="undo">Remove last</button><button id="clear">Clear tree</button></div></div>
-<div class="panel"><ul id="list"></ul></div>
+  <!-- Main 3D Tree Window -->
+  <div class="win-window">
+    <div class="win-titlebar">
+      <div class="win-title-left">
+        <span class="win-icon"></span>
+        <span>My_3D_Tree.exe</span>
+      </div>
+      <div class="win-controls">
+        <button type="button" class="win-ctrl-btn" aria-label="Minimize">_</button>
+        <button type="button" class="win-ctrl-btn" aria-label="Maximize">□</button>
+        <button type="button" class="win-ctrl-btn" aria-label="Close">X</button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div id="title" role="heading" aria-level="1">My Christmas Tree</div>
+      <p class="sub">1. Pick ornament color &amp; draw. 2. Confirm. 3. Tap tree. 4. Pin it!</p>
+      <div class="stage win-sunken" id="stage"></div>
+      <div class="win-statusbar">
+        <div class="win-status-cell" id="statusLeft">Ready</div>
+        <div class="win-status-cell" style="flex:0 0 auto" id="statusCount">0 ornaments</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ornament Workshop Window -->
+  <div class="win-window panel">
+    <div class="win-titlebar">
+      <div class="win-title-left">
+        <span class="win-icon" style="background:#c0392b"></span>
+        <span>Ornament_Workshop.exe</span>
+      </div>
+      <div class="win-controls">
+        <button type="button" class="win-ctrl-btn" aria-label="Help">?</button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="step-bar" id="stepBanner">Step 1: Draw your ornament</div>
+      <div class="pad-wrap win-sunken">
+        <canvas id="pad" width="48" height="48" aria-label="Draw your ornament here"></canvas>
+      </div>
+
+      <div class="win-group" id="bgGroup">
+        <span class="win-group-label">Ornament Circle Color</span>
+        <div class="tools" id="bgRow" style="margin-top:2px">
+          <span id="bgSw"></span>
+        </div>
+      </div>
+
+      <div class="win-group">
+        <span class="win-group-label">Pixel Paint Tools</span>
+        <div class="tools" id="tl" style="margin-top:2px">
+          <button data-t="pen">Pen</button>
+          <button data-t="rect">Rectangle</button>
+          <button data-t="era">Erase</button>
+          <label><input type="checkbox" id="fl" checked> Fill</label>
+        </div>
+        <div class="tools" id="swRow"><span id="sw"></span><button id="pclr">Clear</button></div>
+      </div>
+
+      <div class="win-group">
+        <span class="win-group-label">Gift Tag</span>
+        <input class="f" type="text" id="msg" maxlength="90" placeholder="Write a wish or message…">
+        <input class="f" type="text" id="from" maxlength="24" placeholder="From (your name)">
+      </div>
+
+      <div class="row" id="actionRow">
+        <button id="btnConfirm" class="primary">Confirm Drawing</button>
+        <button id="btnBack" style="display:none">Edit Drawing</button>
+        <button id="btnPin" class="primary" style="display:none" disabled>Pin to Tree</button>
+      </div>
+      <p class="hint">Tap any pinned ornament on the tree to read its message.</p>
+    </div>
+  </div>
 </main>
+
+<!-- WinME Dialog Popup when clicking a pinned ornament -->
+<div class="modal-backdrop" id="ornModal" role="dialog" aria-modal="true" aria-labelledby="modalFrom">
+  <div class="win-window modal-card">
+    <div class="win-titlebar">
+      <div class="win-title-left">
+        <span class="win-icon" style="background:#ffd166"></span>
+        <span>Ornament_Note.txt</span>
+      </div>
+      <div class="win-controls">
+        <button type="button" class="win-ctrl-btn" id="btnCloseTop" aria-label="Close">X</button>
+      </div>
+    </div>
+    <div class="win-body">
+      <img class="modal-art win-sunken" id="modalImg" alt="Ornament drawing">
+      <div class="modal-from" id="modalFrom"></div>
+      <div class="modal-msg win-sunken" id="modalMsg"></div>
+      <div class="modal-actions">
+        <button id="btnCloseModal" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
+"use strict";
 var $=function(i){return document.getElementById(i)};
-var KEY="mytree-3d-v2";
+var KEY="mytree-3d-v5";
 var items=[];
-try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){items=s.items||[];if(s.title)$("title").value=s.title}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items,title:$("title").value}))}catch(e){}}
+try{
+  var s=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(s && Array.isArray(s.items)){
+    items=s.items.filter(function(item){
+      return item && Array.isArray(item.p) && item.p.length===3 && typeof item.img==="string";
+    });
+  }
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items}))}catch(e){}}
+
+var mode="draw";
+var draftPos=null;
+var previewMesh=null;
+
 var stage=$("stage");
-var G=16,pad=$("pad"),px=pad.getContext("2d"),col="#d62828",tool="pen",fill=true,inked=false,st=null,snap=null,last=null;
-var COLS=["#d62828","#ff9f1c","#ffd166","#2a9d8f","#3a86ff","#8338ec","#ff4d9d","#ffffff","#111111"];
+var G=48,pad=$("pad"),px=pad.getContext("2d"),col="#ffffff",tool="pen",fill=true,inked=false,st=null,snap=null,last=null;
+var orbCol="#111111";
+
+// Doubled resolution (48x48) bauble geometry
+var CX=23.5, CY=23.5;
+var R_OUTER=22.8;   // Total bauble radius
+var R_BORDER=20.2;  // Black outer outline thickness (~2.6px)
+var R_DRAWABLE=16.2; // Un-paintable colored bauble rim thickness = 4.0px (2x of 2px)
+var MIN_ORN_DIST=1.12; // Minimum 3D center-to-center distance so ornaments never overlap
+
+function isDrawableBaublePixel(x,y){
+  return Math.hypot(x-CX, y-CY) <= R_DRAWABLE;
+}
+
+var ORB_COLS=["#111111","#c1121f","#1b4332","#1d3557","#5a189a","#b5651d","#e63946","#2a9d8f","#f4a261","#f8f9fa"];
+ORB_COLS.forEach(function(c,i){
+  var b=document.createElement("button");
+  b.style.background=c;
+  b.setAttribute("aria-label","Circle color "+(i+1));
+  b.className=i===0?"on":"";
+  b.onclick=function(){
+    orbCol=c;
+    [].forEach.call($("bgSw").children,function(x){x.className=""});
+    b.className="on";
+    updatePadPreviewBg();
+  };
+  $("bgSw").appendChild(b);
+});
+
+// Create a crisp 48x48 pixel-art bauble badge compositing the locked bauble + inner drawing
+function renderBaubleDataUrl(drawingDataUrl, circleColor, callback){
+  var c=document.createElement("canvas");
+  c.width=G;c.height=G;
+  var ctx=c.getContext("2d");
+  ctx.imageSmoothingEnabled=false;
+
+  for(var y=0;y<G;y++){
+    for(var x=0;x<G;x++){
+      var dist=Math.hypot(x-CX, y-CY);
+      if(dist<=R_OUTER){
+        if(dist>R_BORDER){
+          ctx.fillStyle="#080808";
+        } else {
+          ctx.fillStyle=circleColor || "#111111";
+        }
+        ctx.fillRect(x,y,1,1);
+      }
+    }
+  }
+  // Pixel specular highlight on top-left of the bauble
+  ctx.fillStyle="rgba(255,255,255,0.28)";
+  ctx.fillRect(12,8,4,2);
+  ctx.fillRect(10,10,2,4);
+
+  if(!drawingDataUrl){
+    callback(c.toDataURL("image/png"));
+    return;
+  }
+  var img=new Image();
+  img.onload=function(){
+    ctx.drawImage(img, 0, 0, G, G);
+    callback(c.toDataURL("image/png"));
+  };
+  img.src=drawingDataUrl;
+}
+
+// Show live circular pixel frame + locked 4px colored rim behind the 48x48 drawing pad
+function updatePadPreviewBg(){
+  var c=document.createElement("canvas");
+  c.width=G;c.height=G;
+  var ctx=c.getContext("2d");
+  ctx.imageSmoothingEnabled=false;
+  for(var y=0;y<G;y++){
+    for(var x=0;x<G;x++){
+      var dist=Math.hypot(x-CX, y-CY);
+      if(dist<=R_OUTER){
+        ctx.fillStyle=(dist>R_BORDER)?"#080808":orbCol;
+        ctx.fillRect(x,y,1,1);
+      }
+    }
+  }
+  // Subtle pixel ring marking the inner drawable boundary (inside the locked 4px rim)
+  for(var y2=0;y2<G;y2++){
+    for(var x2=0;x2<G;x2++){
+      var d2=Math.hypot(x2-CX, y2-CY);
+      if(d2<=R_DRAWABLE && d2>R_DRAWABLE-0.85){
+        ctx.fillStyle="rgba(255,255,255,0.25)";
+        ctx.fillRect(x2,y2,1,1);
+      }
+    }
+  }
+
+  pad.style.backgroundImage="url("+c.toDataURL("image/png")+")";
+  pad.style.backgroundSize="100% 100%";
+  pad.style.backgroundPosition="0 0";
+}
+updatePadPreviewBg();
+
+var COLS=["#ffffff","#d62828","#ff9f1c","#ffd166","#2a9d8f","#3a86ff","#8338ec","#ff4d9d","#111111"];
 COLS.forEach(function(c,i){var b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Colour "+(i+1));b.className=i===0?"on":"";
 b.onclick=function(){col=c;[].forEach.call($("sw").children,function(x){x.className=""});b.className="on"};$("sw").appendChild(b)});
+
 function cell(e){var r=pad.getBoundingClientRect();return[Math.max(0,Math.min(G-1,Math.floor((e.clientX-r.left)/r.width*G))),Math.max(0,Math.min(G-1,Math.floor((e.clientY-r.top)/r.height*G)))]}
-function dot(x,y){if(tool==="era")px.clearRect(x,y,1,1);else{px.fillStyle=col;px.fillRect(x,y,1,1)}}
+
+function dot(x,y){
+  if(!isDrawableBaublePixel(x,y)) return;
+  if(tool==="era") px.clearRect(x,y,1,1);
+  else { px.fillStyle=col; px.fillRect(x,y,1,1); }
+}
+
 function line(a,b){var x0=a[0],y0=a[1],x1=b[0],y1=b[1],dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,er=dx+dy;
 for(;;){dot(x0,y0);if(x0===x1&&y0===y1)break;var e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}}
+
 function shape(a,b){var x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);px.fillStyle=col;
-for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var on;
-if(tool==="rect")on=fill||x===x0||x===x1||y===y0||y===y1;
-else{var cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2+.5,ry=(y1-y0)/2+.5,m=Math.min(rx,ry),v=Math.pow((x-cx)/rx,2)+Math.pow((y-cy)/ry,2);
-on=v<=1&&(fill||v>=Math.pow(Math.max(0,1-1/m),2))}
-if(on)px.fillRect(x,y,1,1)}}
+for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+  if(!isDrawableBaublePixel(x,y)) continue;
+  if(fill||x===x0||x===x1||y===y0||y===y1) px.fillRect(x,y,1,1);
+}}
+
 function chk(){var d=px.getImageData(0,0,G,G).data;inked=false;for(var i=3;i<d.length;i+=4)if(d[i]){inked=true;break}}
+
 var tbs=document.querySelectorAll("#tl button");
 function mark(){[].forEach.call(tbs,function(x){x.className=x.dataset.t===tool?"on":""})}
 [].forEach.call(tbs,function(b){b.onclick=function(){tool=b.dataset.t;mark()}});mark();
 $("fl").onchange=function(){fill=this.checked};
 
-pad.addEventListener("pointerdown",function(e){try{pad.setPointerCapture(e.pointerId)}catch(x){}st=cell(e);last=st;snap=px.getImageData(0,0,G,G);if(tool==="pen"||tool==="era")line(st,st);else shape(st,st)});
-pad.addEventListener("pointermove",function(e){if(!st)return;var c=cell(e);if(tool==="pen"||tool==="era"){line(last,c);last=c}else{px.putImageData(snap,0,0);shape(st,c)}});
-pad.addEventListener("pointerup",function(){st=null;chk()});pad.addEventListener("pointercancel",function(){st=null;chk()});
+pad.addEventListener("pointerdown",function(e){if(mode!=="draw")return;try{pad.setPointerCapture(e.pointerId)}catch(x){}st=cell(e);last=st;snap=px.getImageData(0,0,G,G);if(tool==="pen"||tool==="era")line(st,st);else shape(st,st)});
+pad.addEventListener("pointermove",function(e){if(!st||mode!=="draw")return;var c=cell(e);if(tool==="pen"||tool==="era"){line(last,c);last=c}else{px.putImageData(snap,0,0);shape(st,c)}});
+pad.addEventListener("pointerup",function(){st=null;chk()});
+pad.addEventListener("pointercancel",function(){st=null;chk()});
 $("pclr").onclick=function(){px.clearRect(0,0,pad.width,pad.height);inked=false};
+
 function fail(){stage.textContent="";var d=document.createElement("div");d.className="err";
 d.textContent="3D could not start on this device or browser. Try another browser with WebGL turned on.";stage.appendChild(d)}
 if(!window.THREE){fail();return}
@@ -102,9 +678,9 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
+
 var scene=new THREE.Scene();
 var cam=new THREE.PerspectiveCamera(38,W/H,.1,100);cam.position.set(0,4.3,18.5);cam.lookAt(0,3.9,0);
-// environment reflections
 var envS=new THREE.Scene();
 envS.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0x1b2a4a,side:THREE.BackSide})));
 [[8,6,4,0xffe2b0],[-8,5,-3,0xff9a6a],[0,10,0,0xffffff],[3,2,-9,0x9fc8ff]].forEach(function(p){
@@ -114,7 +690,7 @@ scene.add(new THREE.HemisphereLight(0x8fb2ff,0x1a1410,.55));
 var sun=new THREE.DirectionalLight(0xfff0d8,1.4);sun.position.set(5,10,7);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);var sc=sun.shadow.camera;sc.left=-6;sc.right=6;sc.top=9;sc.bottom=-3;sc.far=30;sun.shadow.bias=-.0004;scene.add(sun);
 var glow=new THREE.PointLight(0xffb45a,1.6,12);glow.position.set(0,3,1.5);scene.add(glow);
-// ground
+
 var gr=new THREE.Mesh(new THREE.CircleGeometry(9,96),new THREE.MeshStandardMaterial({color:0xe9f0fa,roughness:.95}));
 gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
 var tree=new THREE.Group();scene.add(tree);
@@ -129,29 +705,103 @@ var core=new THREE.Mesh(new THREE.LatheGeometry(pts,64),new THREE.MeshStandardMa
 core.castShadow=true;core.receiveShadow=true;body.add(core);
 var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.3,32),new THREE.MeshStandardMaterial({color:0x5b3a22,roughness:.95}));
 trunk.position.y=-.25;trunk.castShadow=true;body.add(trunk);
-// needles (instanced, 22k)
+
 var N=7000,ng=new THREE.ConeGeometry(.06,.6,4,1);ng.translate(0,.3,0);
 var nm=new THREE.InstancedMesh(ng,new THREE.MeshStandardMaterial({roughness:1,metalness:0,envMapIntensity:.25}),N);
 var o=new THREE.Object3D(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),d=new THREE.Vector3(),c=new THREE.Color();
+
+// Store base transforms & positions of every needle so we can hide/restore only needles touching front-facing baubles
+var needleBaseMatrices=new Float32Array(N*16);
+var needlePositions=new Float32Array(N*3);
+var needleHidden=new Uint8Array(N);
+var zeroMatrix=new THREE.Matrix4().makeScale(0,0,0);
+var tmpMat=new THREE.Matrix4();
+
 for(var i=0;i<N;i++){
 var y=(Ht*.97)*(1-Math.sqrt(Math.random())),a=Math.random()*Math.PI*2,r=radAt(y)*(.8+Math.random()*.2);
 o.position.set(r*Math.cos(a),y,r*Math.sin(a));
 d.set(Math.cos(a)+(Math.random()-.5)*.5,-.35-Math.random()*.5,Math.sin(a)+(Math.random()-.5)*.5).normalize();
-q.setFromUnitVectors(up,d);o.quaternion.copy(q);o.scale.setScalar(.7+Math.random()*.7);o.updateMatrix();nm.setMatrixAt(i,o.matrix);
-c.setHSL(.36+Math.random()*.05,.5+Math.random()*.2,.1+Math.random()*.14+(y<1?0:0));nm.setColorAt(i,c)}
+q.setFromUnitVectors(up,d);o.quaternion.copy(q);o.scale.setScalar(.7+Math.random()*.7);o.updateMatrix();
+nm.setMatrixAt(i,o.matrix);
+o.matrix.toArray(needleBaseMatrices,i*16);
+needlePositions[i*3]=o.position.x;
+needlePositions[i*3+1]=o.position.y;
+needlePositions[i*3+2]=o.position.z;
+c.setHSL(.36+Math.random()*.05,.5+Math.random()*.2,.1+Math.random()*.14);nm.setColorAt(i,c)}
 nm.castShadow=false;nm.receiveShadow=true;body.add(nm);
-// star
-var st=new THREE.Shape();for(var i=0;i<10;i++){var rr=i%2?.17:.42,aa=i*Math.PI/5+Math.PI/2;st[i?"lineTo":"moveTo"](Math.cos(aa)*rr,Math.sin(aa)*rr)}
-var sg=new THREE.ExtrudeGeometry(st,{depth:.12,bevelEnabled:true,bevelSize:.03,bevelThickness:.04,bevelSegments:3});sg.translate(0,0,-.06);
+
+// Angle-aware leaf trimming: only hide needles behind a bauble when the bauble faces within ~40 deg of front
+var NEEDLE_CLEAR_RADIUS=0.60;
+var MAX_TRIM_ANGLE_COS=0.76; // cos(~40 deg): hides leaves only when bauble is near dead-straight front
+
+function updateTrimmedNeedles(){
+  var rotY=tree.rotation.y;
+  var sinY=Math.sin(rotY);
+  var cosY=Math.cos(rotY);
+  var activeCenters=[];
+
+  function considerBauble(pos){
+    var wx=pos[0]*cosY + pos[2]*sinY;
+    var wz=-pos[0]*sinY + pos[2]*cosY;
+    var horizLen=Math.hypot(wx,wz);
+    if(horizLen>0.001){
+      var facingCos=wz/horizLen;
+      if(facingCos>=MAX_TRIM_ANGLE_COS){
+        activeCenters.push([pos[0], pos[1]-0.52, pos[2]]);
+      }
+    }
+  }
+
+  for(var j=0;j<items.length;j++){
+    considerBauble(items[j].p);
+  }
+  if(draftPos){
+    considerBauble(draftPos);
+  }
+
+  var rSq=NEEDLE_CLEAR_RADIUS*NEEDLE_CLEAR_RADIUS;
+  var changed=false;
+  for(var idx=0;idx<N;idx++){
+    var nx=needlePositions[idx*3];
+    var ny=needlePositions[idx*3+1];
+    var nz=needlePositions[idx*3+2];
+    var shouldHide=0;
+    for(var k2=0;k2<activeCenters.length;k2++){
+      var dx=nx-activeCenters[k2][0];
+      var dy=ny-activeCenters[k2][1];
+      var dz=nz-activeCenters[k2][2];
+      if(dx*dx+dy*dy+dz*dz<rSq){
+        shouldHide=1;
+        break;
+      }
+    }
+    if(shouldHide!==needleHidden[idx]){
+      needleHidden[idx]=shouldHide;
+      changed=true;
+      if(shouldHide){
+        nm.setMatrixAt(idx,zeroMatrix);
+      } else {
+        tmpMat.fromArray(needleBaseMatrices,idx*16);
+        nm.setMatrixAt(idx,tmpMat);
+      }
+    }
+  }
+  if(changed){
+    nm.instanceMatrix.needsUpdate=true;
+  }
+}
+
+var stShape=new THREE.Shape();for(var i=0;i<10;i++){var rr=i%2?.17:.42,aa=i*Math.PI/5+Math.PI/2;stShape[i?"lineTo":"moveTo"](Math.cos(aa)*rr,Math.sin(aa)*rr)}
+var sg=new THREE.ExtrudeGeometry(stShape,{depth:.12,bevelEnabled:true,bevelSize:.03,bevelThickness:.04,bevelSegments:3});sg.translate(0,0,-.06);
 var star=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0xffc933,metalness:.4,roughness:.65,emissive:0x8a5a00,emissiveIntensity:.8}));
 star.position.y=Ht+.15;body.add(star);
 var sl=new THREE.PointLight(0xffd36b,1.2,5);sl.position.y=Ht+.2;body.add(sl);
-// fairy lights
+
 var lights=[],lc=[0xff4d4d,0xffd166,0x6ec6ff,0x7dff9a,0xfff1d0];
 for(var i=0;i<100;i++){var u=i/100,y2=.35+u*(Ht-.9),a2=u*Math.PI*2*9;
 var m=new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),new THREE.MeshBasicMaterial({color:lc[i%5]}));
 var rr2=radAt(y2)+.06;m.position.set(rr2*Math.cos(a2),y2,rr2*Math.sin(a2));body.add(m);lights.push(m)}
-// presents
+
 var pc=[0xc1121f,0x2a9d8f,0x3a86ff,0xf4a261,0x8338ec];
 for(var i=0;i<6;i++){var s2=.5+Math.random()*.4,ang=i/6*Math.PI*2+.4,rd=2.6+Math.random()*.8;
 var g=new THREE.Group(),bx=new THREE.Mesh(new THREE.BoxGeometry(s2,s2,s2),new THREE.MeshStandardMaterial({color:pc[i%5],roughness:.4,metalness:.1}));
@@ -159,69 +809,281 @@ bx.castShadow=true;bx.receiveShadow=true;g.add(bx);
 var gm=new THREE.MeshStandardMaterial({color:0xffd166,metalness:.3,roughness:.6});
 var r1=new THREE.Mesh(new THREE.BoxGeometry(s2*1.02,s2*1.02,s2*.14),gm),r2=new THREE.Mesh(new THREE.BoxGeometry(s2*.14,s2*1.02,s2*1.02),gm);g.add(r1,r2);
 g.position.set(Math.cos(ang)*rd,s2/2,Math.sin(ang)*rd);g.rotation.y=Math.random()*3;tree.add(g)}
-// snow
+
 var SN=500,sp=new Float32Array(SN*3);for(var i=0;i<SN*3;i+=3){sp[i]=(Math.random()-.5)*18;sp[i+1]=Math.random()*11;sp[i+2]=(Math.random()-.5)*14}
 var sg2=new THREE.BufferGeometry();sg2.setAttribute("position",new THREE.BufferAttribute(sp,3));
 scene.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xffffff,size:.16,transparent:true,opacity:.85})));
-// ornaments
+
 var orns=new THREE.Group();body.add(orns);
 var gold=function(){return new THREE.MeshStandardMaterial({color:0xffc933,metalness:.4,roughness:.6})};
-function ball(col,rough){var g=new THREE.Group();var m=new THREE.Mesh(new THREE.SphereGeometry(.17,48,32),new THREE.MeshStandardMaterial({color:col,metalness:.85,roughness:rough}));
-var cp=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.06,16),gold());cp.position.y=.19;g.add(m,cp);return g}
-function make(e){var g;
-if(e===0)g=ball(0xd62828,.12);
-else if(e===6)g=ball(0xffc933,.2);
-else if(e===7)g=ball(0x3a86ff,.12);
-else if(e===1){g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.26,.26,.26),new THREE.MeshStandardMaterial({color:0x2a9d8f,roughness:.4})));
-g.add(new THREE.Mesh(new THREE.BoxGeometry(.27,.27,.05),gold()),new THREE.Mesh(new THREE.BoxGeometry(.05,.27,.27),gold()))}
-else if(e===2){var p=[];for(var i=0;i<=10;i++){var t=i/10;p.push(new THREE.Vector2(.04+.17*Math.pow(t,1.5),.2-t*.3))}
-g=new THREE.Mesh(new THREE.LatheGeometry(p,40),new THREE.MeshStandardMaterial({color:0xffc933,metalness:1,roughness:.25,side:THREE.DoubleSide}))}
-else if(e===3){g=new THREE.Group();var cn=new THREE.Mesh(new THREE.ConeGeometry(.13,.34,32),new THREE.MeshStandardMaterial({color:0xd62828,roughness:.6}));cn.rotation.z=Math.PI;
-var tp=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}));tp.position.y=-.18;g.add(cn,tp)}
-else if(e===4)g=new THREE.Mesh(new THREE.OctahedronGeometry(.2),new THREE.MeshStandardMaterial({color:0xcfeeff,metalness:.4,roughness:.05,emissive:0x2a5a88,emissiveIntensity:.5}));
-else g=new THREE.Mesh(new THREE.TorusGeometry(.12,.04,20,48,Math.PI*1.3),new THREE.MeshStandardMaterial({color:0xff4d6d,roughness:.3}));
-g.traverse(function(n){if(n.isMesh)n.castShadow=true});return g}
-function makeDrawn(o){var g=new THREE.Group(),img=new Image(),tex=new THREE.Texture(img);
-img.onload=function(){tex.needsUpdate=true};img.src=o.img;tex.encoding=THREE.sRGBEncoding;tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
-var pl=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.04,side:THREE.DoubleSide,roughness:.9,metalness:0,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.3}));
-pl.position.set(0,-.45,.03);var hk=new THREE.Mesh(new THREE.TorusGeometry(.05,.014,10,24),gold());hk.position.y=.02;g.add(pl,hk);return g}
-function ui(){}
+
+function makeDrawn(imgUrl,circleColor,isPreview){
+  var g=new THREE.Group(),img=new Image(),tex=new THREE.Texture(img);
+  renderBaubleDataUrl(imgUrl, circleColor || "#111111", function(compositedUrl){
+    img.onload=function(){tex.needsUpdate=true};
+    img.src=compositedUrl;
+  });
+  tex.encoding=THREE.sRGBEncoding;tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
+  var mat=new THREE.MeshStandardMaterial({
+    map:tex,transparent:true,alphaTest:.04,side:THREE.DoubleSide,
+    roughness:.9,metalness:0,emissive:0xffffff,emissiveMap:tex,
+    emissiveIntensity:isPreview?0.7:0.35,
+    opacity:isPreview?0.85:1.0
+  });
+  var pl=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.05),mat);
+  pl.position.set(0,-.52,.03);
+  var hk=new THREE.Mesh(new THREE.TorusGeometry(.055,.015,10,24),gold());
+  hk.position.y=.02;
+  g.add(pl,hk);
+
+  // Invisible hit-sphere so tapping/clicking pinned ornaments works reliably from any angle
+  if(!isPreview){
+    var hit=new THREE.Mesh(
+      new THREE.SphereGeometry(0.62,8,8),
+      new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})
+    );
+    hit.position.set(0,-.52,.03);
+    g.add(hit);
+  }
+  return g;
+}
+
+function isOverlappingExisting(candidatePos){
+  for(var i=0;i<items.length;i++){
+    var p=items[i].p;
+    var dist=Math.hypot(candidatePos[0]-p[0], candidatePos[1]-p[1], candidatePos[2]-p[2]);
+    if(dist < MIN_ORN_DIST) return true;
+  }
+  return false;
+}
+
+function clearPreview(){
+  if(previewMesh){body.remove(previewMesh);previewMesh=null}
+  draftPos=null;
+  $("btnPin").disabled=true;
+}
+
+function setMode(newMode){
+  mode=newMode;
+  if(mode==="draw"){
+    clearPreview();
+    stage.classList.remove("picking");
+    cv.style.cursor="grab";
+    $("stepBanner").textContent="Step 1: Draw your ornament";
+    $("statusLeft").textContent="Ready";
+    $("pad").classList.remove("locked");
+    $("bgRow").classList.remove("locked");
+    $("tl").classList.remove("locked");
+    $("swRow").classList.remove("locked");
+    $("msg").disabled=false;
+    $("from").disabled=false;
+    $("btnConfirm").style.display="block";
+    $("btnBack").style.display="none";
+    $("btnPin").style.display="none";
+  } else if(mode==="pick"){
+    vel=0;
+    down=null;
+    drag=false;
+    stage.classList.add("picking");
+    cv.style.cursor="crosshair";
+    $("stepBanner").textContent="Step 2: Tap anywhere on the tree to place!";
+    $("statusLeft").textContent="Picking spot on tree...";
+    $("pad").classList.add("locked");
+    $("bgRow").classList.add("locked");
+    $("tl").classList.add("locked");
+    $("swRow").classList.add("locked");
+    $("msg").disabled=true;
+    $("from").disabled=true;
+    $("btnConfirm").style.display="none";
+    $("btnBack").style.display="block";
+    $("btnPin").style.display="block";
+    $("btnPin").disabled=true;
+    stage.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+
+$("btnConfirm").onclick=function(){
+  if(!inked){
+    $("stepBanner").textContent="Draw something inside the bauble first!";
+    return;
+  }
+  setMode("pick");
+};
+
+$("btnBack").onclick=function(){
+  setMode("draw");
+};
+
+$("btnPin").onclick=function(){
+  if(!draftPos || isOverlappingExisting(draftPos)) return;
+  var o2={
+    p:draftPos,
+    img:pad.toDataURL("image/png"),
+    bg:orbCol,
+    m:$("msg").value.trim(),
+    f:$("from").value.trim()
+  };
+  items.push(o2);
+  $("msg").value="";
+  px.clearRect(0,0,pad.width,pad.height);
+  inked=false;
+  rebuild();
+  setMode("draw");
+  $("statusLeft").textContent="Ornament pinned!";
+};
+
 function rebuild(){
-while(orns.children.length)orns.remove(orns.children[0]);
-items.forEach(function(o,i){var g=makeDrawn(o);g.position.set(o.p[0],o.p[1],o.p[2]);g.rotation.y=Math.atan2(o.p[0],o.p[2]);g.userData.i=i;orns.add(g)});
-var ul=$("list");ul.textContent="";
-if(!items.length){var li=document.createElement("li");li.textContent="Your wishes will appear here.";ul.appendChild(li)}
-items.slice().reverse().forEach(function(o){if(!o.m)return;var li=document.createElement("li"),b=document.createElement("b");
-b.textContent=(o.f||"Someone")+": ";li.appendChild(b);li.appendChild(document.createTextNode(o.m));ul.appendChild(li)});
-save()}
-function show(o){$("note").textContent=(o.f?o.f+" says: ":"")+(o.m||"(no message)")}
-// interaction
-var cv=renderer.domElement,ray=new THREE.Raycaster(),down=null,drag=false,vel=0;
-cv.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY,lx:e.clientX};drag=false;cv.style.cursor="grabbing";try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-cv.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-down.lx;down.lx=e.clientX;
-if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>6)drag=true;if(drag){tree.rotation.y+=dx*.01;vel=dx*.01}});
-cv.addEventListener("pointerup",function(e){cv.style.cursor="grab";var was=down;down=null;if(!was||drag)return;
-var r=cv.getBoundingClientRect();var v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
-ray.setFromCamera(v,cam);
-var h=ray.intersectObjects(orns.children,true);
-if(h.length){var n=h[0].object;while(n&&n.userData.i===undefined)n=n.parent;if(n){show(items[n.userData.i]);return}}
-var hc=ray.intersectObject(core,false);
-if(hc.length){var p=body.worldToLocal(hc[0].point.clone());var rd=Math.hypot(p.x,p.z)||1;
-if(p.y<.5)return;if(!inked){$("note").textContent="Draw an ornament in the box first.";return}var k=.14/rd;
-var o2={p:[+(p.x+p.x*k).toFixed(3),+(p.y-.12).toFixed(3),+(p.z+p.z*k).toFixed(3)],img:pad.toDataURL("image/png"),m:$("msg").value.trim(),f:$("from").value.trim()};
-items.push(o2);$("msg").value="";show(o2);rebuild()}});
-cv.addEventListener("pointercancel",function(){down=null});
-$("undo").onclick=function(){items.pop();rebuild()};
-$("clear").onclick=function(){if(this.dataset.s){items=[];this.dataset.s="";this.textContent="Clear tree";rebuild()}else{this.dataset.s="1";this.textContent="Tap again to confirm"}};
-$("title").addEventListener("input",save);
+  while(orns.children.length)orns.remove(orns.children[0]);
+  items.forEach(function(o,i){
+    var g=makeDrawn(o.img,o.bg||"#111111",false);
+    g.position.set(o.p[0],o.p[1],o.p[2]);
+    g.rotation.y=Math.atan2(o.p[0],o.p[2]);
+    g.userData.i=i;
+    orns.add(g);
+  });
+  $("statusCount").textContent=items.length+(items.length===1?" ornament":" ornaments");
+  save();
+}
+
+function openOrnModal(idx){
+  var o=items[idx];
+  if(!o)return;
+  renderBaubleDataUrl(o.img, o.bg||"#111111", function(url){
+    $("modalImg").src=url;
+  });
+  $("modalFrom").textContent=o.f?(o.f+" says:"):"Ornament Note:";
+  $("modalMsg").textContent=o.m||"(No message written)";
+  $("ornModal").classList.add("open");
+  $("statusLeft").textContent="Viewing ornament #"+(idx+1);
+}
+
+function closeOrnModal(){
+  $("ornModal").classList.remove("open");
+  $("statusLeft").textContent="Ready";
+}
+
+$("btnCloseModal").onclick=closeOrnModal;
+$("btnCloseTop").onclick=closeOrnModal;
+$("ornModal").addEventListener("click",function(e){
+  if(e.target===$("ornModal"))closeOrnModal();
+});
+
+function placePreviewAtClientXY(clientX,clientY){
+  var r=cv.getBoundingClientRect();
+  var v=new THREE.Vector2((clientX-r.left)/r.width*2-1,-((clientY-r.top)/r.height)*2+1);
+  tree.updateMatrixWorld(true);
+  ray.setFromCamera(v,cam);
+  var hc=ray.intersectObject(core,false);
+  if(hc.length){
+    var p=body.worldToLocal(hc[0].point.clone());
+    var rd=Math.hypot(p.x,p.z);
+    if(p.y<0.4 || rd<radAt(p.y)*0.45)return false;
+    var k=0.46/rd;
+    var cand=[+(p.x+p.x*k).toFixed(3),+(p.y-.12).toFixed(3),+(p.z+p.z*k).toFixed(3)];
+
+    if(isOverlappingExisting(cand)){
+      $("stepBanner").textContent="Too close to another ornament! Pick an open spot.";
+      $("statusLeft").textContent="Spot blocked - overlaps existing ornament";
+      return false;
+    }
+
+    draftPos=cand;
+    if(!previewMesh){
+      previewMesh=makeDrawn(pad.toDataURL("image/png"),orbCol,true);
+      body.add(previewMesh);
+    }
+    previewMesh.position.set(draftPos[0],draftPos[1],draftPos[2]);
+    previewMesh.rotation.y=Math.atan2(draftPos[0],draftPos[2]);
+    $("btnPin").disabled=false;
+    $("stepBanner").textContent="Step 3: Tap 'Pin to Tree' or tap another spot!";
+    $("statusLeft").textContent="Spot selected - ready to pin";
+    return true;
+  }
+  return false;
+}
+
+function trySelectOrnamentAtClientXY(clientX,clientY){
+  if(orns.children.length===0) return false;
+  var r=cv.getBoundingClientRect();
+  var v=new THREE.Vector2((clientX-r.left)/r.width*2-1,-((clientY-r.top)/r.height)*2+1);
+  tree.updateMatrixWorld(true);
+  ray.setFromCamera(v,cam);
+  var h=ray.intersectObjects(orns.children,true);
+  if(h.length){
+    var n=h[0].object;
+    while(n && n.userData.i===undefined) n=n.parent;
+    if(n && n.userData.i!==undefined){
+      openOrnModal(n.userData.i);
+      return true;
+    }
+  }
+  return false;
+}
+
+var cv=renderer.domElement,ray=new THREE.Raycaster(),down=null,drag=false,vel=0,lastTapTime=0;
+
+cv.addEventListener("pointerdown",function(e){
+  if(mode==="pick"){
+    placePreviewAtClientXY(e.clientX,e.clientY);
+    return;
+  }
+  down={x:e.clientX,y:e.clientY,lx:e.clientX,id:e.pointerId};
+  drag=false;
+  cv.style.cursor="grabbing";
+});
+
+cv.addEventListener("pointermove",function(e){
+  if(mode==="pick"){
+    if(e.buttons===1) placePreviewAtClientXY(e.clientX,e.clientY);
+    return;
+  }
+  if(!down)return;
+  var dx=e.clientX-down.lx;
+  down.lx=e.clientX;
+  if(!drag && Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){
+    drag=true;
+    try{cv.setPointerCapture(down.id)}catch(x){}
+  }
+  if(drag){tree.rotation.y+=dx*.01;vel=dx*.01}
+});
+
+cv.addEventListener("pointerup",function(e){
+  if(mode==="pick") return;
+  cv.style.cursor="grab";
+  var was=down;
+  var wasDrag=drag;
+  down=null;
+  drag=false;
+  if(!was || wasDrag) return;
+  if(trySelectOrnamentAtClientXY(e.clientX,e.clientY)){
+    lastTapTime=performance.now();
+  }
+});
+
+cv.addEventListener("click",function(e){
+  if(mode==="pick") return;
+  if(performance.now()-lastTapTime < 350) return;
+  trySelectOrnamentAtClientXY(e.clientX,e.clientY);
+});
+
+cv.addEventListener("pointercancel",function(){down=null;drag=false;cv.style.cursor="grab"});
 
 var t0=performance.now();
-function loop(){requestAnimationFrame(loop);var t=(performance.now()-t0)/1000;
-if(!down){vel*=.94;tree.rotation.y+=vel+.0025}
-lights.forEach(function(m,i){m.scale.setScalar(.75+.55*Math.abs(Math.sin(t*2.2+i*.7)))});
-glow.intensity=1.5+.25*Math.sin(t*3);star.rotation.y=Math.sin(t)*.4;
-var p=sg2.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=.012;p[i]+=Math.sin(t+i)*.0015;if(p[i+1]<0)p[i+1]=11}
-sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam)}
+function loop(){
+  requestAnimationFrame(loop);
+  var t=(performance.now()-t0)/1000;
+  var modalOpen=$("ornModal").classList.contains("open");
+  if(mode==="draw" && !down && !modalOpen){
+    vel*=.94;
+    tree.rotation.y+=vel+.0025;
+  }
+  updateTrimmedNeedles();
+  if(previewMesh){previewMesh.scale.setScalar(1+0.08*Math.sin(t*6))}
+  lights.forEach(function(m,i){m.scale.setScalar(.75+.55*Math.abs(Math.sin(t*2.2+i*.7)))});
+  glow.intensity=1.5+.25*Math.sin(t*3);star.rotation.y=Math.sin(t)*.4;
+  var p=sg2.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=.012;p[i]+=Math.sin(t+i)*.0015;if(p[i+1]<0)p[i+1]=11}
+  sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam);
+}
 rebuild();loop();
 })();
 </script>
