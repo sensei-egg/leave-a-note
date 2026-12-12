@@ -57,7 +57,7 @@ main {
   margin: 0 auto;
   padding: 14px 12px 32px;
 }
-
+ 
 /* WinME Window & Bevel Utilities */
 .win-window {
   background: var(--win-bg);
@@ -151,7 +151,7 @@ main {
   font-size: 0.72rem;
   color: var(--win-ink);
 }
-
+ 
 /* WinME Push Buttons */
 button.win-btn, #btnEdit, #pclr, #tl button, .row button {
   background: var(--win-bg);
@@ -188,7 +188,7 @@ button:disabled {
   text-shadow: 1px 1px 0 var(--win-light);
   cursor: not-allowed;
 }
-
+ 
 #title {
   width: 100%;
   font-size: 1.25rem;
@@ -337,7 +337,7 @@ input.f:disabled {
   margin-top: 10px;
 }
 .row button { flex: 1; }
-
+ 
 /* WinME Status Bar */
 .win-statusbar {
   display: flex;
@@ -357,7 +357,7 @@ input.f:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
+ 
 /* WinME Modal Dialog for Clicked Ornament */
 .modal-backdrop {
   position: fixed;
@@ -375,6 +375,7 @@ input.f:disabled {
   max-width: 340px;
   text-align: center;
 }
+.modal-card .modal-art.photo { width: 208px; height: 208px; border-radius: 50%; border: 4px solid #111; background: #222; }
 .modal-art {
   width: 104px;
   height: 104px;
@@ -415,7 +416,7 @@ input.f:disabled {
 #btnEdit { padding: 2px 8px; font-size: 0.72rem; }
 #btnDelete { color: #a00000; }
 #pwErr { color: #a00000; font-size: 0.75rem; min-height: 1em; margin-top: 6px; }
-
+ 
 /* Side-by-side layout: Ornament Workshop on the left, tree on the right */
 main {
   max-width: 1100px;
@@ -431,7 +432,7 @@ main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
   main > .win-window:not(.panel) { order: 0; position: static; }
   main > .win-window.panel { order: 1; margin-top: 12px; }
 }
-
+ 
 /* Minecraft-style nametag: flat HTML overlay above the canvas */
 .mc-tag {
   position: absolute;
@@ -448,7 +449,7 @@ main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
   will-change: transform;
   transform: translate3d(-9999px, 0, 0);
 }
-
+ 
 /* Gifts */
 button.drop { width: 100%; padding: 18px 8px; margin-top: 6px; font-size: 0.78rem; line-height: 1.5; text-align: center; }
 button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-offset: -5px; }
@@ -462,17 +463,12 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
 .gv-grid img.big { grid-column: 1 / -1; height: auto; max-height: 44vh; object-fit: contain; cursor: zoom-out; }
 #giftModal .modal-card, #giftView .modal-card { max-height: 92vh; overflow: auto; }
 .vis { display: block; font-size: 0.78rem; margin: 4px 0; cursor: pointer; line-height: 1.4; }
-
+ 
 /* Photo ornaments + original-photo viewer */
-.pic-orn { position: absolute; left: 0; top: 0; border-radius: 50%; box-sizing: border-box; border: 3px solid #111; box-shadow: 0 0 0 1px #080808; background-size: cover; background-position: center; background-color: #222; pointer-events: none; will-change: transform; transform: translate3d(-9999px,0,0); }
+.pic-orn { position: absolute; left: 0; top: 0; border-radius: 50%; box-sizing: border-box; border: 2px solid #111; image-rendering: pixelated; box-shadow: 0 0 0 1px #080808; background-size: cover; background-position: center; background-color: #222; pointer-events: none; will-change: transform; transform: translate3d(-9999px,0,0); }
 #srcTabs button.on { border-top: 2px solid var(--win-dark); border-left: 2px solid var(--win-dark); border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); box-shadow: inset 1px 1px 0 var(--win-shadow); background: #c8c4bc; font-weight: bold; }
 #photoPane.locked { opacity: .55; pointer-events: none; }
 #cropCv { display: block; width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; background: #222; }
-#modalPhoto { margin: 6px auto 12px; padding: 2px; background: #fff; text-align: center; line-height: 0; }
-.mp-wrap { position: relative; display: inline-block; overflow: hidden; }
-#modalBig { display: block; max-width: 300px; max-height: 52vh; width: auto; height: auto; cursor: zoom-in; }
-#modalBig.full { max-width: none; max-height: none; cursor: zoom-out; }
-#modalCrop { position: absolute; border: 2px dashed #ffd400; border-radius: 50%; box-sizing: border-box; box-shadow: 0 0 0 9999px rgba(0,0,0,.28); pointer-events: none; }
 #ornModal .modal-card { max-height: 92vh; overflow: auto; }
 .mc-tag { z-index: 2000; }
 </style>
@@ -499,11 +495,11 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
       <div class="win-statusbar">
         <div class="win-status-cell" id="statusLeft">Ready</div>
         <div class="win-status-cell" style="flex:0 0 auto" id="statusCount">0 ornaments</div>
-        <button type="button" id="btnEdit">[Edit]</button>
+        <button type="button" id="btnEdit">[God Mode]</button>
       </div>
     </div>
   </div>
-
+ 
   <!-- Ornament Workshop Window -->
   <div class="win-window panel">
     <div class="win-titlebar">
@@ -531,15 +527,15 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
         <div class="tools" id="zoomRow" style="display:none"><label>Zoom <input type="range" id="zoomR" min="1" max="3" step="0.01" value="1"></label><button type="button" id="btnReCrop" class="win-btn">Auto fit</button></div>
         <div class="hint" id="cropHint">It is cropped to a circle automatically. Drag to move it, or use Zoom.</div>
       </div>
-
+ 
       <div class="win-group" id="bgGroup">
         <span class="win-group-label">Ornament Circle Color</span>
         <div class="tools" id="bgRow" style="margin-top:2px">
           <span id="bgSw"></span>
         </div>
       </div>
-
-      <div class="win-group" id="paintGroup">\1
+ 
+      <div class="win-group" id="paintGroup">
         <div class="tools" id="tl" style="margin-top:2px">
           <button data-t="pen">Pen</button>
           <button data-t="rect">Rectangle</button>
@@ -548,19 +544,19 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
         </div>
         <div class="tools" id="swRow"><span id="sw"></span><button id="pclr">Clear</button></div>
       </div>
-
+ 
       <div class="win-group">
         <span class="win-group-label">Gift Tag</span>
         <input class="f" type="text" id="msg" maxlength="90" placeholder="Write a wish or message…">
         <input class="f" type="text" id="from" maxlength="24" placeholder="From (your name)">
       </div>
-
+ 
       <div class="win-group">
         <span class="win-group-label">Who can see it?</span>
         <label class="vis"><input type="radio" name="ornVis" value="all" checked> Everyone can see</label>
         <label class="vis"><input type="radio" name="ornVis" value="admin"> Only Vihaan Da Admin can see</label>
       </div>
-
+ 
       <div class="row" id="actionRow">
         <button id="btnConfirm" class="primary">Confirm Drawing</button>
         <button id="btnBack" style="display:none">Edit Drawing</button>
@@ -572,7 +568,7 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
   </div>
 </main>
-
+ 
 <!-- WinME Dialog Popup when clicking a pinned ornament -->
 <div class="modal-backdrop" id="ornModal" role="dialog" aria-modal="true" aria-labelledby="modalFrom">
   <div class="win-window modal-card">
@@ -587,7 +583,6 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
     <div class="win-body">
       <img class="modal-art win-sunken" id="modalImg" alt="Ornament drawing">
-      <div id="modalPhoto" class="win-sunken" style="display:none"><div class="mp-wrap"><img id="modalBig" alt="Original photo" title="Tap to enlarge"><div id="modalCrop"></div></div></div>
       <div class="modal-from" id="modalFrom"></div>
       <div class="modal-msg win-sunken" id="modalMsg"></div>
       <div class="modal-actions">
@@ -597,22 +592,22 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
   </div>
 </div>
-
+ 
 <div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true">
   <div class="win-window modal-card">
     <div class="win-titlebar">
-      <div class="win-title-left"><span class="win-icon" style="background:#c0392b"></span><span>Edit_Mode.exe</span></div>
+      <div class="win-title-left"><span class="win-icon" style="background:#c0392b"></span><span>God_Mode.exe</span></div>
       <div class="win-controls"><button type="button" class="win-ctrl-btn" id="btnPwX" aria-label="Close">X</button></div>
     </div>
     <div class="win-body">
-      <div class="modal-from">Enter password to edit</div>
+      <div class="modal-from">Enter God Mode password</div>
       <input class="f" type="password" id="pwInput" maxlength="12" inputmode="numeric" autocomplete="off">
       <div id="pwErr"></div>
       <div class="modal-actions" style="margin-top:10px"><button id="btnPwCancel">Cancel</button><button id="btnPwOk" class="primary">OK</button></div>
     </div>
   </div>
 </div>
-
+ 
 <div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true">
   <div class="win-window modal-card" style="max-width:380px">
     <div class="win-titlebar">
@@ -637,7 +632,7 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
   </div>
 </div>
-
+ 
 <div class="modal-backdrop" id="giftView" role="dialog" aria-modal="true">
   <div class="win-window modal-card" style="max-width:380px">
     <div class="win-titlebar">
@@ -652,7 +647,7 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
   </div>
 </div>
-
+ 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -668,32 +663,33 @@ try{
     });
   }
 }catch(e){}
+items.forEach(function(item){delete item.big;delete item.cr});
 var gifts=[];
 try{var s2=JSON.parse(localStorage.getItem(KEY)||"null");if(s2&&Array.isArray(s2.gifts))gifts=s2.gifts.filter(function(g){return g&&Array.isArray(g.imgs)&&g.imgs.length})}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items,gifts:gifts}));return true}catch(e){return false}}
-
+ 
 var mode="draw",moveMode=false;
 function getVis(n){var r=document.getElementsByName(n);for(var i=0;i<r.length;i++)if(r[i].checked)return r[i].value;return "all"}
 function setVis(n,v){var r=document.getElementsByName(n);for(var i=0;i<r.length;i++)r[i].checked=(r[i].value===v)}
 function lockVis(n,d){var r=document.getElementsByName(n);for(var i=0;i<r.length;i++)r[i].disabled=d}
 var draftPos=null;
 var previewMesh=null;
-
+ 
 var stage=$("stage");
 var G=48,pad=$("pad"),px=pad.getContext("2d"),col="#ffffff",tool="pen",fill=true,inked=false,st=null,snap=null,last=null;
 var orbCol="#111111";
-
+ 
 // Doubled resolution (48x48) bauble geometry
 var CX=23.5, CY=23.5;
 var R_OUTER=22.8;   // Total bauble radius
 var R_BORDER=20.2;  // Black outer outline thickness (~2.6px)
 var R_DRAWABLE=16.2; // Un-paintable colored bauble rim thickness = 4.0px (2x of 2px)
 var MIN_ORN_DIST=0.8; // Minimum 3D center-to-center distance so ornaments never overlap
-
+ 
 function isDrawableBaublePixel(x,y){
   return Math.hypot(x-CX, y-CY) <= R_DRAWABLE;
 }
-
+ 
 var ORB_COLS=["#111111","#c1121f","#1b4332","#1d3557","#5a189a","#b5651d","#e63946","#2a9d8f","#f4a261","#f8f9fa"];
 ORB_COLS.forEach(function(c,i){
   var b=document.createElement("button");
@@ -708,14 +704,14 @@ ORB_COLS.forEach(function(c,i){
   };
   $("bgSw").appendChild(b);
 });
-
+ 
 // Create a crisp 48x48 pixel-art bauble badge compositing the locked bauble + inner drawing
 function renderBaubleDataUrl(drawingDataUrl, circleColor, callback){
   var c=document.createElement("canvas");
   c.width=G;c.height=G;
   var ctx=c.getContext("2d");
   ctx.imageSmoothingEnabled=false;
-
+ 
   for(var y=0;y<G;y++){
     for(var x=0;x<G;x++){
       var dist=Math.hypot(x-CX, y-CY);
@@ -733,7 +729,7 @@ function renderBaubleDataUrl(drawingDataUrl, circleColor, callback){
   ctx.fillStyle="rgba(255,255,255,0.28)";
   ctx.fillRect(12,8,4,2);
   ctx.fillRect(10,10,2,4);
-
+ 
   if(!drawingDataUrl){
     callback(c.toDataURL("image/png"));
     return;
@@ -745,7 +741,7 @@ function renderBaubleDataUrl(drawingDataUrl, circleColor, callback){
   };
   img.src=drawingDataUrl;
 }
-
+ 
 // Show live circular pixel frame + locked 4px colored rim behind the 48x48 drawing pad
 function updatePadPreviewBg(){
   var c=document.createElement("canvas");
@@ -771,47 +767,47 @@ function updatePadPreviewBg(){
       }
     }
   }
-
+ 
   pad.style.backgroundImage="url("+c.toDataURL("image/png")+")";
   pad.style.backgroundSize="100% 100%";
   pad.style.backgroundPosition="0 0";
 }
 updatePadPreviewBg();
-
+ 
 var COLS=["#ffffff","#d62828","#ff9f1c","#ffd166","#2a9d8f","#3a86ff","#8338ec","#ff4d9d","#111111"];
 COLS.forEach(function(c,i){var b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Colour "+(i+1));b.className=i===0?"on":"";
 b.onclick=function(){col=c;[].forEach.call($("sw").children,function(x){x.className=""});b.className="on"};$("sw").appendChild(b)});
-
+ 
 function cell(e){var r=pad.getBoundingClientRect();return[Math.max(0,Math.min(G-1,Math.floor((e.clientX-r.left)/r.width*G))),Math.max(0,Math.min(G-1,Math.floor((e.clientY-r.top)/r.height*G)))]}
-
+ 
 function dot(x,y){
   if(!isDrawableBaublePixel(x,y)) return;
   if(tool==="era") px.clearRect(x,y,1,1);
   else { px.fillStyle=col; px.fillRect(x,y,1,1); }
 }
-
+ 
 function line(a,b){var x0=a[0],y0=a[1],x1=b[0],y1=b[1],dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,er=dx+dy;
 for(;;){dot(x0,y0);if(x0===x1&&y0===y1)break;var e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}}
-
+ 
 function shape(a,b){var x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);px.fillStyle=col;
 for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
   if(!isDrawableBaublePixel(x,y)) continue;
   if(fill||x===x0||x===x1||y===y0||y===y1) px.fillRect(x,y,1,1);
 }}
-
+ 
 function chk(){var d=px.getImageData(0,0,G,G).data;inked=false;for(var i=3;i<d.length;i+=4)if(d[i]){inked=true;break}}
-
+ 
 var tbs=document.querySelectorAll("#tl button");
 function mark(){[].forEach.call(tbs,function(x){x.className=x.dataset.t===tool?"on":""})}
 [].forEach.call(tbs,function(b){b.onclick=function(){tool=b.dataset.t;mark()}});mark();
 $("fl").onchange=function(){fill=this.checked};
-
+ 
 pad.addEventListener("pointerdown",function(e){if(mode!=="draw")return;try{pad.setPointerCapture(e.pointerId)}catch(x){}st=cell(e);last=st;snap=px.getImageData(0,0,G,G);if(tool==="pen"||tool==="era")line(st,st);else shape(st,st)});
 pad.addEventListener("pointermove",function(e){if(!st||mode!=="draw")return;var c=cell(e);if(tool==="pen"||tool==="era"){line(last,c);last=c}else{px.putImageData(snap,0,0);shape(st,c)}});
 pad.addEventListener("pointerup",function(){st=null;chk()});
 pad.addEventListener("pointercancel",function(){st=null;chk()});
 $("pclr").onclick=function(){px.clearRect(0,0,pad.width,pad.height);inked=false};
-
+ 
 function fail(){stage.textContent="";var d=document.createElement("div");d.className="err";
 d.textContent="3D could not start on this device or browser. Try another browser with WebGL turned on.";stage.appendChild(d)}
 if(!window.THREE){fail();return}
@@ -824,7 +820,7 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
-
+ 
 var scene=new THREE.Scene();
 var cam=new THREE.PerspectiveCamera(38,W/H,.1,100);cam.position.set(0,4.3,18.5);cam.lookAt(0,3.9,0);
 var envS=new THREE.Scene();
@@ -836,7 +832,7 @@ scene.add(new THREE.HemisphereLight(0x8fb2ff,0x1a1410,.55));
 var sun=new THREE.DirectionalLight(0xfff0d8,1.4);sun.position.set(5,10,7);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);var sc=sun.shadow.camera;sc.left=-6;sc.right=6;sc.top=9;sc.bottom=-3;sc.far=30;sun.shadow.bias=-.0004;scene.add(sun);
 var glow=new THREE.PointLight(0xffb45a,1.6,12);glow.position.set(0,3,1.5);scene.add(glow);
-
+ 
 var gr=new THREE.Mesh(new THREE.CircleGeometry(9,96),new THREE.MeshStandardMaterial({color:0xe9f0fa,roughness:.95}));
 gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
 var tree=new THREE.Group();scene.add(tree);
@@ -851,18 +847,17 @@ var core=new THREE.Mesh(new THREE.LatheGeometry(pts,64),new THREE.MeshStandardMa
 core.castShadow=true;core.receiveShadow=true;body.add(core);
 var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.3,32),new THREE.MeshStandardMaterial({color:0x5b3a22,roughness:.95}));
 trunk.position.y=-.25;trunk.castShadow=true;body.add(trunk);
-
+ 
 var N=7000,ng=new THREE.ConeGeometry(.06,.6,4,1);ng.translate(0,.3,0);
 var nm=new THREE.InstancedMesh(ng,new THREE.MeshStandardMaterial({roughness:1,metalness:0,envMapIntensity:.25}),N);
 var o=new THREE.Object3D(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),d=new THREE.Vector3(),c=new THREE.Color();
-
+ 
 // Store base transforms & positions of every needle so we can hide/restore only needles touching front-facing baubles
 var needleBaseMatrices=new Float32Array(N*16);
-var needlePositions=new Float32Array(N*3);
 var needleHidden=new Uint8Array(N);
 var zeroMatrix=new THREE.Matrix4().makeScale(0,0,0);
 var tmpMat=new THREE.Matrix4();
-
+ 
 for(var i=0;i<N;i++){
 var y=(Ht*.97)*(1-Math.sqrt(Math.random())),a=Math.random()*Math.PI*2,r=radAt(y)*(.8+Math.random()*.2);
 o.position.set(r*Math.cos(a),y,r*Math.sin(a));
@@ -870,84 +865,59 @@ d.set(Math.cos(a)+(Math.random()-.5)*.5,-.35-Math.random()*.5,Math.sin(a)+(Math.
 q.setFromUnitVectors(up,d);o.quaternion.copy(q);o.scale.setScalar(.7+Math.random()*.7);o.updateMatrix();
 nm.setMatrixAt(i,o.matrix);
 o.matrix.toArray(needleBaseMatrices,i*16);
-needlePositions[i*3]=o.position.x;
-needlePositions[i*3+1]=o.position.y;
-needlePositions[i*3+2]=o.position.z;
 c.setHSL(.36+Math.random()*.05,.5+Math.random()*.2,.1+Math.random()*.14);nm.setColorAt(i,c)}
 nm.castShadow=false;nm.receiveShadow=true;body.add(nm);
-
-// Angle-aware leaf trimming: only hide needles behind a bauble when the bauble faces within ~40 deg of front
-var NEEDLE_CLEAR_RADIUS=0.60;
-var MAX_TRIM_ANGLE_COS=0.76; // cos(~40 deg): hides leaves only when bauble is near dead-straight front
-
+ 
+// Leaf trimming: only hide needles that poke out IN FRONT of a drawn bauble.
+// Needles behind it stay, so the tree keeps its texture.
+// (Photo ornaments are drawn on top of the canvas, so they need no trimming.)
+var TRIM_RADIUS=0.46;
+var trimKey=null;
+ 
 function updateTrimmedNeedles(){
-  var rotY=tree.rotation.y;
-  var sinY=Math.sin(rotY);
-  var cosY=Math.cos(rotY);
-  var activeCenters=[];
-
-  function considerBauble(pos){
-    var wx=pos[0]*cosY + pos[2]*sinY;
-    var wz=-pos[0]*sinY + pos[2]*cosY;
-    var horizLen=Math.hypot(wx,wz);
-    if(horizLen>0.001){
-      var facingCos=wz/horizLen;
-      if(facingCos>=MAX_TRIM_ANGLE_COS){
-        activeCenters.push([pos[0], pos[1]-0.52, pos[2]]);
-      }
-    }
-  }
-
-  for(var j=0;j<items.length;j++){
-    considerBauble(items[j].p);
-  }
-  if(draftPos){
-    considerBauble(draftPos);
-  }
-
-  var rSq=NEEDLE_CLEAR_RADIUS*NEEDLE_CLEAR_RADIUS;
-  var changed=false;
+  var list=[];
+  items.forEach(function(it){
+    if(it.t!=="photo" && (it.v!=="admin" || editMode)) list.push(it.p);
+  });
+  if(draftPos && srcMode!=="photo") list.push(draftPos);
+  var key=list.join(";");
+  if(key===trimKey) return; // nothing changed
+  trimKey=key;
+ 
+  var spots=list.map(function(p){
+    var yaw=Math.atan2(p[0],p[2]),nx=Math.sin(yaw),nz=Math.cos(yaw);
+    return {x:p[0]+.03*nx, y:p[1]-.38, z:p[2]+.03*nz, nx:nx, nz:nz};
+  });
+  var e=needleBaseMatrices;
   for(var idx=0;idx<N;idx++){
-    var nx=needlePositions[idx*3];
-    var ny=needlePositions[idx*3+1];
-    var nz=needlePositions[idx*3+2];
-    var shouldHide=0;
-    for(var k2=0;k2<activeCenters.length;k2++){
-      var dx=nx-activeCenters[k2][0];
-      var dy=ny-activeCenters[k2][1];
-      var dz=nz-activeCenters[k2][2];
-      if(dx*dx+dy*dy+dz*dz<rSq){
-        shouldHide=1;
-        break;
+    var m=idx*16,hide=0;
+    for(var j=0;j<spots.length && !hide;j++){
+      var s=spots[j];
+      for(var h=0;h<=.6 && !hide;h+=.15){ // walk from needle base to tip
+        var dx=e[m+12]+e[m+4]*h-s.x, dy=e[m+13]+e[m+5]*h-s.y, dz=e[m+14]+e[m+6]*h-s.z;
+        var front=dx*s.nx+dz*s.nz;
+        if(front>-.03 && dx*dx+dy*dy+dz*dz-front*front<TRIM_RADIUS*TRIM_RADIUS) hide=1;
       }
     }
-    if(shouldHide!==needleHidden[idx]){
-      needleHidden[idx]=shouldHide;
-      changed=true;
-      if(shouldHide){
-        nm.setMatrixAt(idx,zeroMatrix);
-      } else {
-        tmpMat.fromArray(needleBaseMatrices,idx*16);
-        nm.setMatrixAt(idx,tmpMat);
-      }
+    if(hide!==needleHidden[idx]){
+      needleHidden[idx]=hide;
+      nm.setMatrixAt(idx,hide?zeroMatrix:tmpMat.fromArray(e,m));
+      nm.instanceMatrix.needsUpdate=true;
     }
-  }
-  if(changed){
-    nm.instanceMatrix.needsUpdate=true;
   }
 }
-
+ 
 var stShape=new THREE.Shape();for(var i=0;i<10;i++){var rr=i%2?.17:.42,aa=i*Math.PI/5+Math.PI/2;stShape[i?"lineTo":"moveTo"](Math.cos(aa)*rr,Math.sin(aa)*rr)}
 var sg=new THREE.ExtrudeGeometry(stShape,{depth:.12,bevelEnabled:true,bevelSize:.03,bevelThickness:.04,bevelSegments:3});sg.translate(0,0,-.06);
 var star=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0xffc933,metalness:.4,roughness:.65,emissive:0x8a5a00,emissiveIntensity:.8}));
 star.position.y=Ht+.15;body.add(star);
 var sl=new THREE.PointLight(0xffd36b,1.2,5);sl.position.y=Ht+.2;body.add(sl);
-
+ 
 var lights=[],lc=[0xff4d4d,0xffd166,0x6ec6ff,0x7dff9a,0xfff1d0];
 for(var i=0;i<100;i++){var u=i/100,y2=.35+u*(Ht-.9),a2=u*Math.PI*2*9;
 var m=new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),new THREE.MeshBasicMaterial({color:lc[i%5]}));
 var rr2=radAt(y2)+.06;m.position.set(rr2*Math.cos(a2),y2,rr2*Math.sin(a2));body.add(m);lights.push(m)}
-
+ 
 var pc=[0xc1121f,0x2a9d8f,0x3a86ff,0xf4a261,0x8338ec];
 for(var i=0;i<6;i++){var s2=.5+Math.random()*.4,ang=i/6*Math.PI*2+.4,rd=2.6+Math.random()*.8;
 var g=new THREE.Group(),bx=new THREE.Mesh(new THREE.BoxGeometry(s2,s2,s2),new THREE.MeshStandardMaterial({color:pc[i%5],roughness:.4,metalness:.1}));
@@ -955,14 +925,14 @@ bx.castShadow=true;bx.receiveShadow=true;g.add(bx);
 var gm=new THREE.MeshStandardMaterial({color:0xffd166,metalness:.3,roughness:.6});
 var r1=new THREE.Mesh(new THREE.BoxGeometry(s2*1.02,s2*1.02,s2*.14),gm),r2=new THREE.Mesh(new THREE.BoxGeometry(s2*.14,s2*1.02,s2*1.02),gm);g.add(r1,r2);
 g.position.set(Math.cos(ang)*rd,s2/2,Math.sin(ang)*rd);g.rotation.y=Math.random()*3;tree.add(g)}
-
+ 
 var SN=500,sp=new Float32Array(SN*3);for(var i=0;i<SN*3;i+=3){sp[i]=(Math.random()-.5)*18;sp[i+1]=Math.random()*11;sp[i+2]=(Math.random()-.5)*14}
 var sg2=new THREE.BufferGeometry();sg2.setAttribute("position",new THREE.BufferAttribute(sp,3));
 scene.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xffffff,size:.16,transparent:true,opacity:.85})));
-
+ 
 var orns=new THREE.Group();body.add(orns);
 var gold=function(){return new THREE.MeshStandardMaterial({color:0xffc933,metalness:.4,roughness:.6})};
-
+ 
 function makeDrawn(imgUrl,circleColor,isPreview){
   var g=new THREE.Group(),img=new Image(),tex=new THREE.Texture(img);
   renderBaubleDataUrl(imgUrl, circleColor || "#111111", function(compositedUrl){
@@ -981,7 +951,7 @@ function makeDrawn(imgUrl,circleColor,isPreview){
   var hk=new THREE.Mesh(new THREE.TorusGeometry(.04,.011,10,24),gold());
   hk.position.y=.02;
   g.add(pl,hk);
-
+ 
   // Invisible hit-sphere so tapping/clicking pinned ornaments works reliably from any angle
   if(!isPreview){
     var hit=new THREE.Mesh(
@@ -993,7 +963,7 @@ function makeDrawn(imgUrl,circleColor,isPreview){
   }
   return g;
 }
-
+ 
 var tagLayer=document.createElement("div");
 tagLayer.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden";
 stage.appendChild(tagLayer);
@@ -1018,7 +988,7 @@ function updateTags(){
     t.el.style.transform="translate3d("+Math.round((tv.x*.5+.5)*cw-w/2)+"px,"+Math.round((-tv.y*.5+.5)*ch-h-3)+"px,0)";
   });
 }
-
+ 
 function isOverlappingExisting(candidatePos){
   for(var i=0;i<items.length;i++){
     var p=items[i].p;
@@ -1027,13 +997,13 @@ function isOverlappingExisting(candidatePos){
   }
   return false;
 }
-
+ 
 function clearPreview(){
   if(previewMesh){body.remove(previewMesh);previewMesh=null;removePreviewPic()}
   draftPos=null;
   $("btnPin").disabled=true;
 }
-
+ 
 function setMode(newMode){
   mode=newMode;
   if(mode==="draw"){
@@ -1074,7 +1044,7 @@ function setMode(newMode){
     stage.scrollIntoView({behavior:"smooth",block:"center"});
   }
 }
-
+ 
 $("btnConfirm").onclick=function(){
   if(srcMode==="photo"&&!upC){$("stepBanner").textContent="Choose a photo first!";return}
   if(srcMode==="draw"&&!inked){
@@ -1084,11 +1054,11 @@ $("btnConfirm").onclick=function(){
   if(srcMode==="photo")preparePhoto();
   setMode("pick");
 };
-
+ 
 $("btnBack").onclick=function(){
   setMode("draw");
 };
-
+ 
 $("btnPin").onclick=function(){
   if(!draftPos || isOverlappingExisting(draftPos)) return;
   var o2={
@@ -1100,7 +1070,7 @@ $("btnPin").onclick=function(){
     f:$("from").value.trim()
   };
   if(srcMode==="photo"){
-    o2.img=pendingCrop;o2.t="photo";o2.big=pendingBig;o2.cr=pendingCr;
+    o2.img=pendingCrop;o2.t="photo";
     items.push(o2);
     if(!save()){items.pop();$("stepBanner").textContent="Storage is full. Try a smaller photo or delete some ornaments.";return}
     resetPhoto();
@@ -1115,7 +1085,7 @@ $("btnPin").onclick=function(){
   setVis("ornVis","all");
   $("statusLeft").textContent=(o2.v==="admin"?"Pinned privately: only Vihaan Da Admin can see it":"Ornament pinned!");
 };
-
+ 
 function rebuild(){
   clearTags();clearPics();
   while(orns.children.length)orns.remove(orns.children[0]);
@@ -1138,40 +1108,37 @@ function rebuild(){
   $("statusCount").textContent=vc+(vc===1?" ornament":" ornaments");
   save();
 }
-
+ 
 function openOrnModal(idx){
   var o=items[idx];
-  if(!o)return;
-  if(o.t==="photo"){
-    $("modalImg").style.display="none";$("modalPhoto").style.display="block";
-    $("modalBig").classList.remove("full");$("modalBig").src=o.big||o.img;
-    var cr=o.cr,cc=$("modalCrop");
-    if(cr&&cr.w){cc.style.display="block";cc.style.left=((cr.x-cr.r)/cr.w*100)+"%";cc.style.top=((cr.y-cr.r)/cr.h*100)+"%";cc.style.width=(2*cr.r/cr.w*100)+"%";cc.style.height=(2*cr.r/cr.h*100)+"%"}
-    else cc.style.display="none";
-  } else {
-    $("modalPhoto").style.display="none";$("modalImg").style.display="block";
-    renderBaubleDataUrl(o.img, o.bg||"#111111", function(url){
-      $("modalImg").src=url;
-    });
-  }
+  if(!o||(o.v==="admin"&&!editMode))return;
+  var art=$("modalImg"),isPhoto=o.t==="photo";
+  art.removeAttribute("src");
+  art.classList.toggle("photo",isPhoto);art.classList.toggle("win-sunken",!isPhoto);
+  art.style.borderColor=isPhoto?(o.bg||"#111111"):"";
+  art.style.imageRendering="pixelated";
+  var show=function(url){if(curIdx===idx)art.src=url};
+  curIdx=idx;
+  if(isPhoto)pixelate(o.img,show);
+  else renderBaubleDataUrl(o.img, o.bg||"#111111", show);
   $("modalFrom").textContent=(o.f?(o.f+" says:"):"Ornament Note:")+(o.v==="admin"?" [Admin only]":"");
   $("modalMsg").textContent=o.m||"(No message written)";
-  curIdx=idx;$("btnDelete").style.display=editMode?"block":"none";
+  $("btnDelete").style.display=editMode?"block":"none";
   $("ornModal").classList.add("open");
   $("statusLeft").textContent="Viewing ornament #"+(idx+1);
 }
-
+ 
 function closeOrnModal(){
   $("ornModal").classList.remove("open");
   $("statusLeft").textContent="Ready";
 }
-
+ 
 $("btnCloseModal").onclick=closeOrnModal;
 $("btnCloseTop").onclick=closeOrnModal;
-
+ 
 var editMode=false,curIdx=-1,PWH=5406957515667341;
 function h53(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<s.length;i++){ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
-function setEdit(on){editMode=on;rebuild();rebuildGifts();$("btnEdit").textContent=on?"[Lock]":"[Edit]";$("statusLeft").textContent=on?"Edit mode ON: tap an ornament to delete it":"Ready"}
+function setEdit(on){editMode=on;rebuild();rebuildGifts();$("btnEdit").textContent=on?"[Exit God Mode]":"[God Mode]";$("statusLeft").textContent=on?"God Mode ON: private items visible":"Ready"}
 function openPw(){$("pwInput").value="";$("pwErr").textContent="";$("pwModal").classList.add("open");setTimeout(function(){$("pwInput").focus()},50)}
 function closePw(){$("pwModal").classList.remove("open")}
 function tryPw(){if(h53($("pwInput").value)===PWH){closePw();setEdit(true)}else{$("pwErr").textContent="Wrong password.";$("pwInput").value=""}}
@@ -1182,7 +1149,7 @@ $("btnDelete").onclick=function(){if(!editMode||curIdx<0)return;items.splice(cur
 $("ornModal").addEventListener("click",function(e){
   if(e.target===$("ornModal"))closeOrnModal();
 });
-
+ 
 function placePreviewAtClientXY(clientX,clientY){
   var r=cv.getBoundingClientRect();
   var v=new THREE.Vector2((clientX-r.left)/r.width*2-1,-((clientY-r.top)/r.height)*2+1);
@@ -1195,13 +1162,13 @@ function placePreviewAtClientXY(clientX,clientY){
     if(p.y<0.4 || rd<radAt(p.y)*0.45)return false;
     var k=0.36/rd;
     var cand=[+(p.x+p.x*k).toFixed(3),+(p.y-.12).toFixed(3),+(p.z+p.z*k).toFixed(3)];
-
+ 
     if(isOverlappingExisting(cand)){
       $("stepBanner").textContent="Too close to another ornament! Pick an open spot.";
       $("statusLeft").textContent="Spot blocked - overlaps existing ornament";
       return false;
     }
-
+ 
     draftPos=cand;
     if(!previewMesh){
       previewMesh=srcMode==="photo"?makePhotoPreview():makeDrawn(pad.toDataURL("image/png"),orbCol,true);
@@ -1216,7 +1183,7 @@ function placePreviewAtClientXY(clientX,clientY){
   }
   return false;
 }
-
+ 
 function trySelectOrnamentAtClientXY(clientX,clientY){
   if(orns.children.length===0&&giftGroup.children.length===0) return false;
   var r=cv.getBoundingClientRect();
@@ -1230,9 +1197,9 @@ function trySelectOrnamentAtClientXY(clientX,clientY){
     if(n && n.userData.i!==undefined){
       openOrnModal(n.userData.i);return true;}}var hg=ray.intersectObjects(giftGroup.children,true);if(hg.length){var q=hg[0].object;while(q&&q.userData.g===undefined)q=q.parent;if(q&&q.userData.g!==undefined){openGiftView(q.userData.g);return true}}return false;
 }
-
+ 
 var cv=renderer.domElement,ray=new THREE.Raycaster(),down=null,drag=false,vel=0,lastTapTime=0;
-
+ 
 cv.addEventListener("pointerdown",function(e){
   if(mode==="pick"&&!moveMode){
     placePreviewAtClientXY(e.clientX,e.clientY);
@@ -1242,7 +1209,7 @@ cv.addEventListener("pointerdown",function(e){
   drag=false;
   cv.style.cursor="grabbing";
 });
-
+ 
 cv.addEventListener("pointermove",function(e){
   if(mode==="pick"&&!moveMode){
     if(e.buttons===1) placePreviewAtClientXY(e.clientX,e.clientY);
@@ -1257,7 +1224,7 @@ cv.addEventListener("pointermove",function(e){
   }
   if(drag){tree.rotation.y+=dx*.01;vel=dx*.01}
 });
-
+ 
 cv.addEventListener("pointerup",function(e){
   if(mode==="pick"&&!moveMode) return;
   cv.style.cursor="grab";
@@ -1271,16 +1238,16 @@ cv.addEventListener("pointerup",function(e){
     lastTapTime=performance.now();
   }
 });
-
+ 
 cv.addEventListener("click",function(e){
   if(mode==="pick") return;
   if(performance.now()-lastTapTime < 350) return;
   trySelectOrnamentAtClientXY(e.clientX,e.clientY);
 });
-
+ 
 cv.addEventListener("pointercancel",function(){down=null;drag=false;cv.style.cursor="grab"});
-
-
+ 
+ 
 $("btnMove").onclick=function(){
   moveMode=!moveMode;
   this.textContent=moveMode?"Move: ON":"Move: OFF";
@@ -1288,7 +1255,7 @@ $("btnMove").onclick=function(){
   cv.style.cursor=moveMode?"grab":"crosshair";
   $("statusLeft").textContent=moveMode?"Move ON: drag to rotate the tree":"Tap the tree to place";
 };
-
+ 
 /* ---------- Gifts ---------- */
 var GC=[0xc1121f,0x2a9d8f,0x3a86ff,0xf4a261,0x8338ec,0xe63946];
 var giftGroup=new THREE.Group();tree.add(giftGroup);
@@ -1379,7 +1346,7 @@ $("btnGiftWrap").onclick=function(){
   $("statusLeft").textContent=(gf.v==="admin"?"Gift wrapped privately: only Vihaan Da Admin can see it":"Gift left under the tree!");
 };
 function openGiftView(i){
-  var gf=gifts[i];if(!gf)return;curGift=i;
+  var gf=gifts[i];if(!gf||(gf.v==="admin"&&!editMode))return;curGift=i;
   $("gvFrom").textContent=(gf.f?gf.f+" left you a gift:":"A mystery gift!")+(gf.v==="admin"?" [Admin only]":"");
   var g=$("gvGrid");g.textContent="";
   gf.imgs.forEach(function(u){var im=document.createElement("img");im.src=u;im.alt="Gift image";im.onclick=function(){im.classList.toggle("big")};g.appendChild(im)});
@@ -1391,11 +1358,11 @@ function closeGiftView(){$("giftView").classList.remove("open");$("statusLeft").
 $("gvOk").onclick=closeGiftView;$("gvX").onclick=closeGiftView;
 $("giftView").addEventListener("click",function(e){if(e.target===this)closeGiftView()});
 $("gvDel").onclick=function(){if(!editMode||curGift<0)return;gifts.splice(curGift,1);curGift=-1;save();rebuildGifts();closeGiftView();$("statusLeft").textContent="Gift deleted"};
-
-
+ 
+ 
 /* ---------- Photo ornaments ---------- */
 var srcMode="draw",upC=null,crop={cx:0,cy:0,z:1},cropCv=$("cropCv"),cctx=cropCv.getContext("2d");
-var pendingCrop="",pendingBig="",pendingCr=null,cdr=null;
+var pendingCrop="",cdr=null;
 function setSrc(m){
   srcMode=m;
   $("tabDraw").classList.toggle("on",m==="draw");$("tabPhoto").classList.toggle("on",m==="photo");
@@ -1444,17 +1411,26 @@ $("btnReCrop").onclick=function(){if(!upC)return;autoFit();drawCrop()};
 function preparePhoto(){
   var D=cropD(),c=document.createElement("canvas");c.width=c.height=256;
   var g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(upC,crop.cx-D/2,crop.cy-D/2,D,D,0,0,256,256);
-  pendingCrop=encode(c,.9);pendingBig=encode(upC,.85);
-  pendingCr={x:crop.cx,y:crop.cy,r:D/2,w:upC.width,h:upC.height};
+  pendingCrop=encode(c,.9); // only the circle is kept
 }
-function resetPhoto(){upC=null;$("cropWrap").style.display="none";$("zoomRow").style.display="none";$("photoDrop").innerHTML="Choose a photo<br>or drop one here"}
-$("modalBig").onclick=function(){this.classList.toggle("full")};
-
+function resetPhoto(){upC=null;$("cropWrap").style.display="none";$("zoomRow").style.display="none";$("photoDrop").innerHTML="Choose a photo<br>or drop one here";$("cropHint").textContent="It is cropped to a circle automatically. Drag to move it, or use Zoom."}
+ 
 /* crisp flat circle overlays for photo ornaments (same trick as the nametags) */
 var pics=[],pv=new THREE.Vector3(),nv=new THREE.Vector3(),vv=new THREE.Vector3(),cz=new THREE.Vector3();
+var PHOTO_PIXELS=28; // smaller = blockier, bigger = sharper
+function pixelate(url,done){
+  var im=new Image();
+  im.onload=function(){
+    var c=document.createElement("canvas");c.width=c.height=PHOTO_PIXELS;
+    var g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,PHOTO_PIXELS,PHOTO_PIXELS);
+    done(c.toDataURL("image/png"));
+  };
+  im.src=url;
+}
 function makePicEl(url,color){
   var el=document.createElement("div");el.className="pic-orn";
-  el.style.backgroundImage="url("+url+")";el.style.borderColor=color;tagLayer.appendChild(el);return el;
+  pixelate(url,function(u){el.style.backgroundImage="url("+u+")"});
+  el.style.borderColor=color;tagLayer.appendChild(el);return el;
 }
 function clearPics(){pics=pics.filter(function(t){if(t.prev)return true;tagLayer.removeChild(t.el);return false})}
 function removePreviewPic(){pics=pics.filter(function(t){if(!t.prev)return true;tagLayer.removeChild(t.el);return false})}
@@ -1475,15 +1451,18 @@ function updatePics(){
     var f=nv.dot(vv);
     if(f<.1){t.el.style.opacity=0;return}
     cz.copy(pv).applyMatrix4(cam.matrixWorldInverse);
-    var depth=-cz.z,sz=Math.max(8,Math.round(.72*t.g.scale.x*K/depth));
+    var depth=-cz.z;
+    // size comes from the trunk's distance, so it stays the same while the tree turns
+    cz.set(0,pv.y,0).applyMatrix4(cam.matrixWorldInverse);
+    var sz=Math.max(8,Math.round(.72*K/(-cz.z-1)));
     pv.project(cam);
     var x=Math.round((pv.x*.5+.5)*cw-sz/2),y=Math.round((-pv.y*.5+.5)*ch-sz/2);
     var st=t.el.style;
-    st.width=sz+"px";st.height=sz+"px";st.opacity=Math.min(1,(f-.1)*5);st.zIndex=Math.round(2000-depth*50);
-    st.transform="translate3d("+x+"px,"+y+"px,0) scale("+Math.max(.15,f).toFixed(3)+",1)";
+    st.width=sz+"px";st.height=sz+"px";st.opacity=Math.min(1,(f-.1)*2.5);st.zIndex=Math.round(2000-depth*50);
+    st.transform="translate3d("+x+"px,"+y+"px,0)";
   });
 }
-
+ 
 var t0=performance.now();
 function loop(){
   requestAnimationFrame(loop);
@@ -1495,7 +1474,6 @@ function loop(){
     tree.rotation.y+=vel+.0025;
   }
   updateTrimmedNeedles();
-  if(previewMesh){previewMesh.scale.setScalar(1+0.08*Math.sin(t*6))}
   lights.forEach(function(m,i){m.scale.setScalar(.75+.55*Math.abs(Math.sin(t*2.2+i*.7)))});
   glow.intensity=1.5+.25*Math.sin(t*3);giftHalos.forEach(function(m){m.opacity=.3+.2*Math.sin(t*3)});star.rotation.y=Math.sin(t)*.4;
   var p=sg2.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=.012;p[i]+=Math.sin(t+i)*.0015;if(p[i+1]<0)p[i+1]=11}
