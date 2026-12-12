@@ -462,6 +462,19 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
 .gv-grid img.big { grid-column: 1 / -1; height: auto; max-height: 44vh; object-fit: contain; cursor: zoom-out; }
 #giftModal .modal-card, #giftView .modal-card { max-height: 92vh; overflow: auto; }
 .vis { display: block; font-size: 0.78rem; margin: 4px 0; cursor: pointer; line-height: 1.4; }
+
+/* Photo ornaments + original-photo viewer */
+.pic-orn { position: absolute; left: 0; top: 0; border-radius: 50%; box-sizing: border-box; border: 3px solid #111; box-shadow: 0 0 0 1px #080808; background-size: cover; background-position: center; background-color: #222; pointer-events: none; will-change: transform; transform: translate3d(-9999px,0,0); }
+#srcTabs button.on { border-top: 2px solid var(--win-dark); border-left: 2px solid var(--win-dark); border-right: 2px solid var(--win-light); border-bottom: 2px solid var(--win-light); box-shadow: inset 1px 1px 0 var(--win-shadow); background: #c8c4bc; font-weight: bold; }
+#photoPane.locked { opacity: .55; pointer-events: none; }
+#cropCv { display: block; width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; background: #222; }
+#modalPhoto { margin: 6px auto 12px; padding: 2px; background: #fff; text-align: center; line-height: 0; }
+.mp-wrap { position: relative; display: inline-block; overflow: hidden; }
+#modalBig { display: block; max-width: 300px; max-height: 52vh; width: auto; height: auto; cursor: zoom-in; }
+#modalBig.full { max-width: none; max-height: none; cursor: zoom-out; }
+#modalCrop { position: absolute; border: 2px dashed #ffd400; border-radius: 50%; box-sizing: border-box; box-shadow: 0 0 0 9999px rgba(0,0,0,.28); pointer-events: none; }
+#ornModal .modal-card { max-height: 92vh; overflow: auto; }
+.mc-tag { z-index: 2000; }
 </style>
 </head>
 <body>
@@ -504,8 +517,19 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
     <div class="win-body">
       <div class="step-bar" id="stepBanner">Step 1: Draw your ornament</div>
-      <div class="pad-wrap win-sunken">
+      <div class="tools" id="srcTabs" style="margin-top:0;margin-bottom:8px">
+        <button type="button" id="tabDraw" class="win-btn on">Draw</button>
+        <button type="button" id="tabPhoto" class="win-btn">Upload photo</button>
+      </div>
+      <div class="pad-wrap win-sunken" id="drawWrap">
         <canvas id="pad" width="48" height="48" aria-label="Draw your ornament here"></canvas>
+      </div>
+      <div id="photoPane" style="display:none">
+        <button type="button" id="photoDrop" class="win-btn drop">Choose a photo<br>or drop one here</button>
+        <input type="file" id="photoFile" accept="image/*" hidden>
+        <div class="pad-wrap win-sunken" id="cropWrap" style="display:none;margin-top:8px"><canvas id="cropCv" width="240" height="240"></canvas></div>
+        <div class="tools" id="zoomRow" style="display:none"><label>Zoom <input type="range" id="zoomR" min="1" max="3" step="0.01" value="1"></label><button type="button" id="btnReCrop" class="win-btn">Auto fit</button></div>
+        <div class="hint" id="cropHint">It is cropped to a circle automatically. Drag to move it, or use Zoom.</div>
       </div>
 
       <div class="win-group" id="bgGroup">
@@ -515,8 +539,7 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
         </div>
       </div>
 
-      <div class="win-group">
-        <span class="win-group-label">Pixel Paint Tools</span>
+      <div class="win-group" id="paintGroup">\1
         <div class="tools" id="tl" style="margin-top:2px">
           <button data-t="pen">Pen</button>
           <button data-t="rect">Rectangle</button>
@@ -564,6 +587,7 @@ button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-off
     </div>
     <div class="win-body">
       <img class="modal-art win-sunken" id="modalImg" alt="Ornament drawing">
+      <div id="modalPhoto" class="win-sunken" style="display:none"><div class="mp-wrap"><img id="modalBig" alt="Original photo" title="Tap to enlarge"><div id="modalCrop"></div></div></div>
       <div class="modal-from" id="modalFrom"></div>
       <div class="modal-msg win-sunken" id="modalMsg"></div>
       <div class="modal-actions">
@@ -1005,7 +1029,7 @@ function isOverlappingExisting(candidatePos){
 }
 
 function clearPreview(){
-  if(previewMesh){body.remove(previewMesh);previewMesh=null}
+  if(previewMesh){body.remove(previewMesh);previewMesh=null;removePreviewPic()}
   draftPos=null;
   $("btnPin").disabled=true;
 }
@@ -1020,7 +1044,7 @@ function setMode(newMode){
     $("statusLeft").textContent="Ready";
     $("pad").classList.remove("locked");
     $("bgRow").classList.remove("locked");
-    $("tl").classList.remove("locked");
+    $("tl").classList.remove("locked");$("srcTabs").classList.remove("locked");$("photoPane").classList.remove("locked");
     $("swRow").classList.remove("locked");
     $("msg").disabled=false;lockVis("ornVis",false);
     $("from").disabled=false;
@@ -1038,7 +1062,7 @@ function setMode(newMode){
     $("statusLeft").textContent="Picking spot on tree...";
     $("pad").classList.add("locked");
     $("bgRow").classList.add("locked");
-    $("tl").classList.add("locked");
+    $("tl").classList.add("locked");$("srcTabs").classList.add("locked");$("photoPane").classList.add("locked");
     $("swRow").classList.add("locked");
     $("msg").disabled=true;lockVis("ornVis",true);
     $("from").disabled=true;
@@ -1052,10 +1076,12 @@ function setMode(newMode){
 }
 
 $("btnConfirm").onclick=function(){
-  if(!inked){
+  if(srcMode==="photo"&&!upC){$("stepBanner").textContent="Choose a photo first!";return}
+  if(srcMode==="draw"&&!inked){
     $("stepBanner").textContent="Draw something inside the bauble first!";
     return;
   }
+  if(srcMode==="photo")preparePhoto();
   setMode("pick");
 };
 
@@ -1073,7 +1099,14 @@ $("btnPin").onclick=function(){
     m:$("msg").value.trim(),
     f:$("from").value.trim()
   };
-  items.push(o2);
+  if(srcMode==="photo"){
+    o2.img=pendingCrop;o2.t="photo";o2.big=pendingBig;o2.cr=pendingCr;
+    items.push(o2);
+    if(!save()){items.pop();$("stepBanner").textContent="Storage is full. Try a smaller photo or delete some ornaments.";return}
+    resetPhoto();
+  } else {
+    items.push(o2);
+  }
   $("msg").value="";
   px.clearRect(0,0,pad.width,pad.height);
   inked=false;
@@ -1084,10 +1117,16 @@ $("btnPin").onclick=function(){
 };
 
 function rebuild(){
-  clearTags();
+  clearTags();clearPics();
   while(orns.children.length)orns.remove(orns.children[0]);
   items.forEach(function(o,i){
     if(o.v==="admin"&&!editMode)return;
+    if(o.t==="photo"){
+      var pg=makePhotoGroup();pg.position.set(o.p[0],o.p[1],o.p[2]);pg.rotation.y=Math.atan2(o.p[0],o.p[2]);pg.userData.i=i;orns.add(pg);
+      pics.push({el:makePicEl(o.img,o.bg||"#111111"),g:pg});
+      if(o.f)tags.push({el:makeTag(o.f),g:pg});
+      return;
+    }
     var g=makeDrawn(o.img,o.bg||"#111111",false);
     if(o.f)tags.push({el:makeTag(o.f),g:g});
     g.position.set(o.p[0],o.p[1],o.p[2]);
@@ -1103,9 +1142,18 @@ function rebuild(){
 function openOrnModal(idx){
   var o=items[idx];
   if(!o)return;
-  renderBaubleDataUrl(o.img, o.bg||"#111111", function(url){
-    $("modalImg").src=url;
-  });
+  if(o.t==="photo"){
+    $("modalImg").style.display="none";$("modalPhoto").style.display="block";
+    $("modalBig").classList.remove("full");$("modalBig").src=o.big||o.img;
+    var cr=o.cr,cc=$("modalCrop");
+    if(cr&&cr.w){cc.style.display="block";cc.style.left=((cr.x-cr.r)/cr.w*100)+"%";cc.style.top=((cr.y-cr.r)/cr.h*100)+"%";cc.style.width=(2*cr.r/cr.w*100)+"%";cc.style.height=(2*cr.r/cr.h*100)+"%"}
+    else cc.style.display="none";
+  } else {
+    $("modalPhoto").style.display="none";$("modalImg").style.display="block";
+    renderBaubleDataUrl(o.img, o.bg||"#111111", function(url){
+      $("modalImg").src=url;
+    });
+  }
   $("modalFrom").textContent=(o.f?(o.f+" says:"):"Ornament Note:")+(o.v==="admin"?" [Admin only]":"");
   $("modalMsg").textContent=o.m||"(No message written)";
   curIdx=idx;$("btnDelete").style.display=editMode?"block":"none";
@@ -1156,7 +1204,7 @@ function placePreviewAtClientXY(clientX,clientY){
 
     draftPos=cand;
     if(!previewMesh){
-      previewMesh=makeDrawn(pad.toDataURL("image/png"),orbCol,true);
+      previewMesh=srcMode==="photo"?makePhotoPreview():makeDrawn(pad.toDataURL("image/png"),orbCol,true);
       body.add(previewMesh);
     }
     previewMesh.position.set(draftPos[0],draftPos[1],draftPos[2]);
@@ -1316,7 +1364,8 @@ $("giftFile").onchange=function(){addFiles(this.files);this.value=""};
 window.addEventListener("dragover",function(e){e.preventDefault();$("dropZone").classList.add("over")});
 window.addEventListener("dragleave",function(e){if(!e.relatedTarget)$("dropZone").classList.remove("over")});
 window.addEventListener("drop",function(e){
-  e.preventDefault();$("dropZone").classList.remove("over");
+  e.preventDefault();
+  if(e.target&&e.target.closest&&e.target.closest("#photoPane")){var pf=e.dataTransfer&&e.dataTransfer.files;if(pf&&pf.length)loadPhoto(pf[0]);return}$("dropZone").classList.remove("over");
   var fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;
   if(!$("giftModal").classList.contains("open"))openGiftWizard();
   addFiles(fl);
@@ -1343,6 +1392,98 @@ $("gvOk").onclick=closeGiftView;$("gvX").onclick=closeGiftView;
 $("giftView").addEventListener("click",function(e){if(e.target===this)closeGiftView()});
 $("gvDel").onclick=function(){if(!editMode||curGift<0)return;gifts.splice(curGift,1);curGift=-1;save();rebuildGifts();closeGiftView();$("statusLeft").textContent="Gift deleted"};
 
+
+/* ---------- Photo ornaments ---------- */
+var srcMode="draw",upC=null,crop={cx:0,cy:0,z:1},cropCv=$("cropCv"),cctx=cropCv.getContext("2d");
+var pendingCrop="",pendingBig="",pendingCr=null,cdr=null;
+function setSrc(m){
+  srcMode=m;
+  $("tabDraw").classList.toggle("on",m==="draw");$("tabPhoto").classList.toggle("on",m==="photo");
+  $("photoPane").style.display=m==="photo"?"block":"none";
+  $("drawWrap").style.display=m==="draw"?"":"none";$("paintGroup").style.display=m==="draw"?"":"none";
+  if(mode==="draw")$("stepBanner").textContent=m==="draw"?"Step 1: Draw your ornament":"Step 1: Choose a photo";
+}
+$("tabDraw").onclick=function(){setSrc("draw")};$("tabPhoto").onclick=function(){setSrc("photo")};
+function encode(c,q){var u=c.toDataURL("image/webp",q);return u.indexOf("data:image/webp")===0?u:c.toDataURL("image/jpeg",q)}
+function cropD(){return Math.min(upC.width,upC.height)/crop.z}
+function clampCrop(){var d=cropD()/2;crop.cx=Math.max(d,Math.min(upC.width-d,crop.cx));crop.cy=Math.max(d,Math.min(upC.height-d,crop.cy))}
+function autoFit(){crop.z=1;crop.cx=upC.width/2;crop.cy=upC.height/2;$("zoomR").value=1}
+function drawCrop(){
+  var D=cropD(),S=240;cctx.clearRect(0,0,S,S);cctx.imageSmoothingQuality="high";
+  cctx.drawImage(upC,crop.cx-D/2,crop.cy-D/2,D,D,0,0,S,S);
+  cctx.save();cctx.fillStyle="rgba(0,0,0,.55)";cctx.beginPath();cctx.rect(0,0,S,S);cctx.arc(S/2,S/2,S/2-2,0,6.2832,true);cctx.fill("evenodd");cctx.restore();
+  cctx.strokeStyle="#ffffff";cctx.lineWidth=2;cctx.beginPath();cctx.arc(S/2,S/2,S/2-2,0,6.2832);cctx.stroke();
+}
+function loadPhoto(file){
+  if(!file||!/^image\//.test(file.type)){$("cropHint").textContent="That file is not an image.";return}
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();
+    im.onload=function(){
+      var sc=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));
+      var g=c.getContext("2d");g.fillStyle="#ffffff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);
+      upC=c;autoFit();$("cropWrap").style.display="block";$("zoomRow").style.display="flex";
+      $("photoDrop").textContent="Choose a different photo";
+      $("cropHint").textContent="Cropped to a circle automatically. Drag to move it, or use Zoom.";drawCrop();
+    };
+    im.onerror=function(){$("cropHint").textContent="Could not read that image."};
+    im.src=fr.result};
+  fr.onerror=function(){$("cropHint").textContent="Could not read that file."};
+  fr.readAsDataURL(file);
+}
+$("photoDrop").onclick=function(){$("photoFile").click()};
+$("photoFile").onchange=function(){if(this.files&&this.files[0])loadPhoto(this.files[0]);this.value=""};
+cropCv.addEventListener("pointerdown",function(e){if(!upC)return;cdr={x:e.clientX,y:e.clientY};try{cropCv.setPointerCapture(e.pointerId)}catch(x){}});
+cropCv.addEventListener("pointermove",function(e){
+  if(!cdr||!upC)return;var r=cropCv.getBoundingClientRect(),k=cropD()/r.width;
+  crop.cx-=(e.clientX-cdr.x)*k;crop.cy-=(e.clientY-cdr.y)*k;cdr={x:e.clientX,y:e.clientY};clampCrop();drawCrop();
+});
+cropCv.addEventListener("pointerup",function(){cdr=null});cropCv.addEventListener("pointercancel",function(){cdr=null});
+$("zoomR").oninput=function(){if(!upC)return;crop.z=+this.value;clampCrop();drawCrop()};
+$("btnReCrop").onclick=function(){if(!upC)return;autoFit();drawCrop()};
+function preparePhoto(){
+  var D=cropD(),c=document.createElement("canvas");c.width=c.height=256;
+  var g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(upC,crop.cx-D/2,crop.cy-D/2,D,D,0,0,256,256);
+  pendingCrop=encode(c,.9);pendingBig=encode(upC,.85);
+  pendingCr={x:crop.cx,y:crop.cy,r:D/2,w:upC.width,h:upC.height};
+}
+function resetPhoto(){upC=null;$("cropWrap").style.display="none";$("zoomRow").style.display="none";$("photoDrop").innerHTML="Choose a photo<br>or drop one here"}
+$("modalBig").onclick=function(){this.classList.toggle("full")};
+
+/* crisp flat circle overlays for photo ornaments (same trick as the nametags) */
+var pics=[],pv=new THREE.Vector3(),nv=new THREE.Vector3(),vv=new THREE.Vector3(),cz=new THREE.Vector3();
+function makePicEl(url,color){
+  var el=document.createElement("div");el.className="pic-orn";
+  el.style.backgroundImage="url("+url+")";el.style.borderColor=color;tagLayer.appendChild(el);return el;
+}
+function clearPics(){pics=pics.filter(function(t){if(t.prev)return true;tagLayer.removeChild(t.el);return false})}
+function removePreviewPic(){pics=pics.filter(function(t){if(!t.prev)return true;tagLayer.removeChild(t.el);return false})}
+function makePhotoGroup(){
+  var g=new THREE.Group(),hk=new THREE.Mesh(new THREE.TorusGeometry(.04,.011,10,24),gold());hk.position.y=.02;g.add(hk);
+  var hit=new THREE.Mesh(new THREE.SphereGeometry(.46,8,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  hit.position.set(0,-.38,.03);g.add(hit);return g;
+}
+function makePhotoPreview(){
+  var g=makePhotoGroup();pics.push({el:makePicEl(pendingCrop,orbCol),g:g,prev:true});return g;
+}
+function updatePics(){
+  var cw=cv.clientWidth,ch=cv.clientHeight,K=ch/2/Math.tan(19*Math.PI/180);
+  pics.forEach(function(t){
+    pv.set(0,-.38,.03);t.g.localToWorld(pv);
+    nv.set(0,0,1).transformDirection(t.g.matrixWorld);
+    vv.copy(cam.position).sub(pv).normalize();
+    var f=nv.dot(vv);
+    if(f<.1){t.el.style.opacity=0;return}
+    cz.copy(pv).applyMatrix4(cam.matrixWorldInverse);
+    var depth=-cz.z,sz=Math.max(8,Math.round(.72*t.g.scale.x*K/depth));
+    pv.project(cam);
+    var x=Math.round((pv.x*.5+.5)*cw-sz/2),y=Math.round((-pv.y*.5+.5)*ch-sz/2);
+    var st=t.el.style;
+    st.width=sz+"px";st.height=sz+"px";st.opacity=Math.min(1,(f-.1)*5);st.zIndex=Math.round(2000-depth*50);
+    st.transform="translate3d("+x+"px,"+y+"px,0) scale("+Math.max(.15,f).toFixed(3)+",1)";
+  });
+}
+
 var t0=performance.now();
 function loop(){
   requestAnimationFrame(loop);
@@ -1358,7 +1499,7 @@ function loop(){
   lights.forEach(function(m,i){m.scale.setScalar(.75+.55*Math.abs(Math.sin(t*2.2+i*.7)))});
   glow.intensity=1.5+.25*Math.sin(t*3);giftHalos.forEach(function(m){m.opacity=.3+.2*Math.sin(t*3)});star.rotation.y=Math.sin(t)*.4;
   var p=sg2.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=.012;p[i]+=Math.sin(t+i)*.0015;if(p[i+1]<0)p[i+1]=11}
-  sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam);updateTags();
+  sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam);updateTags();updatePics();
 }
 rebuildGifts();rebuild();loop();
 })();
