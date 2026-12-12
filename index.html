@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My 3D Tree</title>
-<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/minecraftia">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap">
 <style>
 @font-face {
   font-family: 'Minecraftia';
@@ -33,7 +33,7 @@
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 * {
   box-sizing: border-box;
-  font-family: 'Minecraftia', 'Mojangles', monospace, sans-serif;
+  font-family: 'Minecraftia', 'Pixelify Sans', 'Mojangles', monospace, sans-serif;
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
   font-smooth: never;
@@ -151,7 +151,7 @@ main {
 }
 
 /* WinME Push Buttons */
-button.win-btn, #pclr, #tl button, .row button {
+button.win-btn, #btnEdit, #pclr, #tl button, .row button {
   background: var(--win-bg);
   color: var(--win-ink);
   border-top: 2px solid var(--win-light);
@@ -410,6 +410,25 @@ input.f:disabled {
   gap: 8px;
 }
 .modal-actions button { flex: 1; }
+#btnEdit { padding: 2px 8px; font-size: 0.72rem; }
+#btnDelete { color: #a00000; }
+#pwErr { color: #a00000; font-size: 0.75rem; min-height: 1em; margin-top: 6px; }
+
+/* Side-by-side layout: Ornament Workshop on the left, tree on the right */
+main {
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+main > .win-window.panel { order: 1; margin-top: 0; }
+main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+  main > .win-window:not(.panel) { order: 0; position: static; }
+  main > .win-window.panel { order: 1; margin-top: 12px; }
+}
 </style>
 </head>
 <body>
@@ -434,6 +453,7 @@ input.f:disabled {
       <div class="win-statusbar">
         <div class="win-status-cell" id="statusLeft">Ready</div>
         <div class="win-status-cell" style="flex:0 0 auto" id="statusCount">0 ornaments</div>
+        <button type="button" id="btnEdit">[Edit]</button>
       </div>
     </div>
   </div>
@@ -506,8 +526,24 @@ input.f:disabled {
       <div class="modal-from" id="modalFrom"></div>
       <div class="modal-msg win-sunken" id="modalMsg"></div>
       <div class="modal-actions">
+        <button id="btnDelete" style="display:none">Delete</button>
         <button id="btnCloseModal" class="primary">OK</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true">
+  <div class="win-window modal-card">
+    <div class="win-titlebar">
+      <div class="win-title-left"><span class="win-icon" style="background:#c0392b"></span><span>Edit_Mode.exe</span></div>
+      <div class="win-controls"><button type="button" class="win-ctrl-btn" id="btnPwX" aria-label="Close">X</button></div>
+    </div>
+    <div class="win-body">
+      <div class="modal-from">Enter password to edit</div>
+      <input class="f" type="password" id="pwInput" maxlength="12" inputmode="numeric" autocomplete="off">
+      <div id="pwErr"></div>
+      <div class="modal-actions" style="margin-top:10px"><button id="btnPwCancel">Cancel</button><button id="btnPwOk" class="primary">OK</button></div>
     </div>
   </div>
 </div>
@@ -953,6 +989,7 @@ function openOrnModal(idx){
   });
   $("modalFrom").textContent=o.f?(o.f+" says:"):"Ornament Note:";
   $("modalMsg").textContent=o.m||"(No message written)";
+  curIdx=idx;$("btnDelete").style.display=editMode?"block":"none";
   $("ornModal").classList.add("open");
   $("statusLeft").textContent="Viewing ornament #"+(idx+1);
 }
@@ -964,6 +1001,17 @@ function closeOrnModal(){
 
 $("btnCloseModal").onclick=closeOrnModal;
 $("btnCloseTop").onclick=closeOrnModal;
+
+var editMode=false,curIdx=-1,PWH=5406957515667341;
+function h53(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<s.length;i++){ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function setEdit(on){editMode=on;$("btnEdit").textContent=on?"[Lock]":"[Edit]";$("statusLeft").textContent=on?"Edit mode ON: tap an ornament to delete it":"Ready"}
+function openPw(){$("pwInput").value="";$("pwErr").textContent="";$("pwModal").classList.add("open");setTimeout(function(){$("pwInput").focus()},50)}
+function closePw(){$("pwModal").classList.remove("open")}
+function tryPw(){if(h53($("pwInput").value)===PWH){closePw();setEdit(true)}else{$("pwErr").textContent="Wrong password.";$("pwInput").value=""}}
+$("btnEdit").onclick=function(){if(editMode)setEdit(false);else openPw()};
+$("btnPwOk").onclick=tryPw;$("btnPwCancel").onclick=closePw;$("btnPwX").onclick=closePw;
+$("pwInput").addEventListener("keydown",function(e){if(e.key==="Enter")tryPw()});
+$("btnDelete").onclick=function(){if(!editMode||curIdx<0)return;items.splice(curIdx,1);curIdx=-1;closeOrnModal();rebuild();$("statusLeft").textContent="Ornament deleted"};
 $("ornModal").addEventListener("click",function(e){
   if(e.target===$("ornModal"))closeOrnModal();
 });
