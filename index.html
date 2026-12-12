@@ -448,6 +448,20 @@ main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
   will-change: transform;
   transform: translate3d(-9999px, 0, 0);
 }
+
+/* Gifts */
+button.drop { width: 100%; padding: 18px 8px; margin-top: 6px; font-size: 0.78rem; line-height: 1.5; text-align: center; }
+button.drop.over { background: #c8d8f0; outline: 2px dashed #0a246a; outline-offset: -5px; }
+#giftThumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.gthumb { position: relative; width: 64px; height: 64px; background: #fff; }
+.gthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gx { position: absolute; top: 0; right: 0; width: 16px; height: 16px; padding: 0; font-size: 10px; line-height: 12px; background: #d4d0c8; border: 1px solid #404040; cursor: pointer; }
+#giftErr { color: #a00000; font-size: 0.72rem; min-height: 1em; margin-top: 6px; }
+.gv-grid { max-height: 48vh; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 10px; background: #fff; padding: 6px; }
+.gv-grid img { width: 100%; height: 110px; object-fit: cover; display: block; cursor: zoom-in; }
+.gv-grid img.big { grid-column: 1 / -1; height: auto; max-height: 44vh; object-fit: contain; cursor: zoom-out; }
+#giftModal .modal-card, #giftView .modal-card { max-height: 92vh; overflow: auto; }
+.vis { display: block; font-size: 0.78rem; margin: 4px 0; cursor: pointer; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -518,12 +532,20 @@ main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
         <input class="f" type="text" id="from" maxlength="24" placeholder="From (your name)">
       </div>
 
+      <div class="win-group">
+        <span class="win-group-label">Who can see it?</span>
+        <label class="vis"><input type="radio" name="ornVis" value="all" checked> Everyone can see</label>
+        <label class="vis"><input type="radio" name="ornVis" value="admin"> Only Vihaan Da Admin can see</label>
+      </div>
+
       <div class="row" id="actionRow">
         <button id="btnConfirm" class="primary">Confirm Drawing</button>
         <button id="btnBack" style="display:none">Edit Drawing</button>
         <button id="btnPin" class="primary" style="display:none" disabled>Pin to Tree</button>
+        <button id="btnMove" style="display:none">Move: OFF</button>
       </div>
-      <p class="hint">Tap any pinned ornament on the tree to read its message.</p>
+      <div class="row"><button id="btnGift" class="primary">Leave a Gift</button></div>
+      <p class="hint">Tap any pinned ornament on the tree to read its message. Tap a gift to open it.</p>
     </div>
   </div>
 </main>
@@ -567,6 +589,46 @@ main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
   </div>
 </div>
 
+<div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true">
+  <div class="win-window modal-card" style="max-width:380px">
+    <div class="win-titlebar">
+      <div class="win-title-left"><span class="win-icon" style="background:#2a9d8f"></span><span>Gift_Wizard.exe</span></div>
+      <div class="win-controls"><button type="button" class="win-ctrl-btn" id="btnGiftX" aria-label="Close">X</button></div>
+    </div>
+    <div class="win-body">
+      <div class="modal-from">Wrap a gift of images</div>
+      <button type="button" id="dropZone" class="win-btn drop">Drag &amp; drop images here<br>or click to choose files</button>
+      <input type="file" id="giftFile" accept="image/*" multiple hidden>
+      <div id="giftThumbs"></div>
+      <div class="hint" id="giftCount">0/4 images</div>
+      <input class="f" type="text" id="giftFrom" maxlength="24" placeholder="From (your name)">
+      <input class="f" type="text" id="giftNote" maxlength="90" placeholder="Note (optional)">
+      <div class="win-group">
+        <span class="win-group-label">Who can see it?</span>
+        <label class="vis"><input type="radio" name="giftVis" value="all" checked> Everyone can see</label>
+        <label class="vis"><input type="radio" name="giftVis" value="admin"> Only Vihaan Da Admin can see</label>
+      </div>
+      <div id="giftErr"></div>
+      <div class="modal-actions" style="margin-top:10px"><button class="win-btn" id="btnGiftCancel">Cancel</button><button class="win-btn primary" id="btnGiftWrap">Wrap it!</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="giftView" role="dialog" aria-modal="true">
+  <div class="win-window modal-card" style="max-width:380px">
+    <div class="win-titlebar">
+      <div class="win-title-left"><span class="win-icon" style="background:#ffd166"></span><span>Gift_Opened.exe</span></div>
+      <div class="win-controls"><button type="button" class="win-ctrl-btn" id="gvX" aria-label="Close">X</button></div>
+    </div>
+    <div class="win-body">
+      <div class="modal-from" id="gvFrom"></div>
+      <div class="gv-grid win-sunken" id="gvGrid"></div>
+      <div class="modal-msg win-sunken" id="gvNote" style="min-height:0"></div>
+      <div class="modal-actions"><button class="win-btn" id="gvDel" style="display:none;color:#a00000">Delete</button><button class="win-btn primary" id="gvOk">OK</button></div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -582,9 +644,14 @@ try{
     });
   }
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items}))}catch(e){}}
+var gifts=[];
+try{var s2=JSON.parse(localStorage.getItem(KEY)||"null");if(s2&&Array.isArray(s2.gifts))gifts=s2.gifts.filter(function(g){return g&&Array.isArray(g.imgs)&&g.imgs.length})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items:items,gifts:gifts}));return true}catch(e){return false}}
 
-var mode="draw";
+var mode="draw",moveMode=false;
+function getVis(n){var r=document.getElementsByName(n);for(var i=0;i<r.length;i++)if(r[i].checked)return r[i].value;return "all"}
+function setVis(n,v){var r=document.getElementsByName(n);for(var i=0;i<r.length;i++)r[i].checked=(r[i].value===v)}
+function lockVis(n,d){var r=document.getElementsByName(n);for(var i=0;i<r.length;i++)r[i].disabled=d}
 var draftPos=null;
 var previewMesh=null;
 
@@ -597,7 +664,7 @@ var CX=23.5, CY=23.5;
 var R_OUTER=22.8;   // Total bauble radius
 var R_BORDER=20.2;  // Black outer outline thickness (~2.6px)
 var R_DRAWABLE=16.2; // Un-paintable colored bauble rim thickness = 4.0px (2x of 2px)
-var MIN_ORN_DIST=1.12; // Minimum 3D center-to-center distance so ornaments never overlap
+var MIN_ORN_DIST=0.8; // Minimum 3D center-to-center distance so ornaments never overlap
 
 function isDrawableBaublePixel(x,y){
   return Math.hypot(x-CX, y-CY) <= R_DRAWABLE;
@@ -885,19 +952,19 @@ function makeDrawn(imgUrl,circleColor,isPreview){
     emissiveIntensity:isPreview?0.7:0.35,
     opacity:isPreview?0.85:1.0
   });
-  var pl=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.05),mat);
-  pl.position.set(0,-.52,.03);
-  var hk=new THREE.Mesh(new THREE.TorusGeometry(.055,.015,10,24),gold());
+  var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.76,0.76),mat);
+  pl.position.set(0,-.38,.03);
+  var hk=new THREE.Mesh(new THREE.TorusGeometry(.04,.011,10,24),gold());
   hk.position.y=.02;
   g.add(pl,hk);
 
   // Invisible hit-sphere so tapping/clicking pinned ornaments works reliably from any angle
   if(!isPreview){
     var hit=new THREE.Mesh(
-      new THREE.SphereGeometry(0.62,8,8),
+      new THREE.SphereGeometry(0.46,8,8),
       new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})
     );
-    hit.position.set(0,-.52,.03);
+    hit.position.set(0,-.38,.03);
     g.add(hit);
   }
   return g;
@@ -955,9 +1022,10 @@ function setMode(newMode){
     $("bgRow").classList.remove("locked");
     $("tl").classList.remove("locked");
     $("swRow").classList.remove("locked");
-    $("msg").disabled=false;
+    $("msg").disabled=false;lockVis("ornVis",false);
     $("from").disabled=false;
     $("btnConfirm").style.display="block";
+    $("btnMove").style.display="none";moveMode=false;
     $("btnBack").style.display="none";
     $("btnPin").style.display="none";
   } else if(mode==="pick"){
@@ -972,9 +1040,10 @@ function setMode(newMode){
     $("bgRow").classList.add("locked");
     $("tl").classList.add("locked");
     $("swRow").classList.add("locked");
-    $("msg").disabled=true;
+    $("msg").disabled=true;lockVis("ornVis",true);
     $("from").disabled=true;
     $("btnConfirm").style.display="none";
+    $("btnMove").style.display="block";moveMode=false;$("btnMove").textContent="Move: OFF";
     $("btnBack").style.display="block";
     $("btnPin").style.display="block";
     $("btnPin").disabled=true;
@@ -1000,6 +1069,7 @@ $("btnPin").onclick=function(){
     p:draftPos,
     img:pad.toDataURL("image/png"),
     bg:orbCol,
+    v:getVis("ornVis"),
     m:$("msg").value.trim(),
     f:$("from").value.trim()
   };
@@ -1009,13 +1079,15 @@ $("btnPin").onclick=function(){
   inked=false;
   rebuild();
   setMode("draw");
-  $("statusLeft").textContent="Ornament pinned!";
+  setVis("ornVis","all");
+  $("statusLeft").textContent=(o2.v==="admin"?"Pinned privately: only Vihaan Da Admin can see it":"Ornament pinned!");
 };
 
 function rebuild(){
   clearTags();
   while(orns.children.length)orns.remove(orns.children[0]);
   items.forEach(function(o,i){
+    if(o.v==="admin"&&!editMode)return;
     var g=makeDrawn(o.img,o.bg||"#111111",false);
     if(o.f)tags.push({el:makeTag(o.f),g:g});
     g.position.set(o.p[0],o.p[1],o.p[2]);
@@ -1023,7 +1095,8 @@ function rebuild(){
     g.userData.i=i;
     orns.add(g);
   });
-  $("statusCount").textContent=items.length+(items.length===1?" ornament":" ornaments");
+  var vc=items.filter(function(o){return editMode||o.v!=="admin"}).length;
+  $("statusCount").textContent=vc+(vc===1?" ornament":" ornaments");
   save();
 }
 
@@ -1033,7 +1106,7 @@ function openOrnModal(idx){
   renderBaubleDataUrl(o.img, o.bg||"#111111", function(url){
     $("modalImg").src=url;
   });
-  $("modalFrom").textContent=o.f?(o.f+" says:"):"Ornament Note:";
+  $("modalFrom").textContent=(o.f?(o.f+" says:"):"Ornament Note:")+(o.v==="admin"?" [Admin only]":"");
   $("modalMsg").textContent=o.m||"(No message written)";
   curIdx=idx;$("btnDelete").style.display=editMode?"block":"none";
   $("ornModal").classList.add("open");
@@ -1050,7 +1123,7 @@ $("btnCloseTop").onclick=closeOrnModal;
 
 var editMode=false,curIdx=-1,PWH=5406957515667341;
 function h53(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<s.length;i++){ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
-function setEdit(on){editMode=on;$("btnEdit").textContent=on?"[Lock]":"[Edit]";$("statusLeft").textContent=on?"Edit mode ON: tap an ornament to delete it":"Ready"}
+function setEdit(on){editMode=on;rebuild();rebuildGifts();$("btnEdit").textContent=on?"[Lock]":"[Edit]";$("statusLeft").textContent=on?"Edit mode ON: tap an ornament to delete it":"Ready"}
 function openPw(){$("pwInput").value="";$("pwErr").textContent="";$("pwModal").classList.add("open");setTimeout(function(){$("pwInput").focus()},50)}
 function closePw(){$("pwModal").classList.remove("open")}
 function tryPw(){if(h53($("pwInput").value)===PWH){closePw();setEdit(true)}else{$("pwErr").textContent="Wrong password.";$("pwInput").value=""}}
@@ -1072,7 +1145,7 @@ function placePreviewAtClientXY(clientX,clientY){
     var p=body.worldToLocal(hc[0].point.clone());
     var rd=Math.hypot(p.x,p.z);
     if(p.y<0.4 || rd<radAt(p.y)*0.45)return false;
-    var k=0.46/rd;
+    var k=0.36/rd;
     var cand=[+(p.x+p.x*k).toFixed(3),+(p.y-.12).toFixed(3),+(p.z+p.z*k).toFixed(3)];
 
     if(isOverlappingExisting(cand)){
@@ -1097,7 +1170,7 @@ function placePreviewAtClientXY(clientX,clientY){
 }
 
 function trySelectOrnamentAtClientXY(clientX,clientY){
-  if(orns.children.length===0) return false;
+  if(orns.children.length===0&&giftGroup.children.length===0) return false;
   var r=cv.getBoundingClientRect();
   var v=new THREE.Vector2((clientX-r.left)/r.width*2-1,-((clientY-r.top)/r.height)*2+1);
   tree.updateMatrixWorld(true);
@@ -1107,17 +1180,13 @@ function trySelectOrnamentAtClientXY(clientX,clientY){
     var n=h[0].object;
     while(n && n.userData.i===undefined) n=n.parent;
     if(n && n.userData.i!==undefined){
-      openOrnModal(n.userData.i);
-      return true;
-    }
-  }
-  return false;
+      openOrnModal(n.userData.i);return true;}}var hg=ray.intersectObjects(giftGroup.children,true);if(hg.length){var q=hg[0].object;while(q&&q.userData.g===undefined)q=q.parent;if(q&&q.userData.g!==undefined){openGiftView(q.userData.g);return true}}return false;
 }
 
 var cv=renderer.domElement,ray=new THREE.Raycaster(),down=null,drag=false,vel=0,lastTapTime=0;
 
 cv.addEventListener("pointerdown",function(e){
-  if(mode==="pick"){
+  if(mode==="pick"&&!moveMode){
     placePreviewAtClientXY(e.clientX,e.clientY);
     return;
   }
@@ -1127,7 +1196,7 @@ cv.addEventListener("pointerdown",function(e){
 });
 
 cv.addEventListener("pointermove",function(e){
-  if(mode==="pick"){
+  if(mode==="pick"&&!moveMode){
     if(e.buttons===1) placePreviewAtClientXY(e.clientX,e.clientY);
     return;
   }
@@ -1142,13 +1211,14 @@ cv.addEventListener("pointermove",function(e){
 });
 
 cv.addEventListener("pointerup",function(e){
-  if(mode==="pick") return;
+  if(mode==="pick"&&!moveMode) return;
   cv.style.cursor="grab";
   var was=down;
   var wasDrag=drag;
   down=null;
   drag=false;
   if(!was || wasDrag) return;
+  if(mode==="pick") return;
   if(trySelectOrnamentAtClientXY(e.clientX,e.clientY)){
     lastTapTime=performance.now();
   }
@@ -1162,11 +1232,123 @@ cv.addEventListener("click",function(e){
 
 cv.addEventListener("pointercancel",function(){down=null;drag=false;cv.style.cursor="grab"});
 
+
+$("btnMove").onclick=function(){
+  moveMode=!moveMode;
+  this.textContent=moveMode?"Move: ON":"Move: OFF";
+  stage.classList.toggle("picking",!moveMode);
+  cv.style.cursor=moveMode?"grab":"crosshair";
+  $("statusLeft").textContent=moveMode?"Move ON: drag to rotate the tree":"Tap the tree to place";
+};
+
+/* ---------- Gifts ---------- */
+var GC=[0xc1121f,0x2a9d8f,0x3a86ff,0xf4a261,0x8338ec,0xe63946];
+var giftGroup=new THREE.Group();tree.add(giftGroup);
+var gRib=new THREE.MeshStandardMaterial({color:0xffd166,roughness:.6,metalness:.2});
+var giftHalos=[];
+/* Fixed, evenly spaced slots around the tree so gifts can never touch each other */
+function slotPos(sl){var ring=Math.floor(sl/16),idx=sl%16;return{r:4.8+ring*1.4,a:idx*Math.PI/8+ring*Math.PI/16}}
+function assignSlots(){
+  var used={},ch=false;
+  gifts.forEach(function(g){if(typeof g.sl==="number"&&g.sl>=0&&!used[g.sl])used[g.sl]=1;else g.sl=-1});
+  gifts.forEach(function(g){if(g.sl===-1){var k=0;while(used[k])k++;used[k]=1;g.sl=k;ch=true}});
+  if(ch)save();
+}
+function makeGift(gf,i){
+  var g=new THREE.Group(),sz=.66;
+  var bx=new THREE.Mesh(new THREE.BoxGeometry(sz,sz,sz),new THREE.MeshStandardMaterial({color:GC[gf.c%GC.length],roughness:.7}));
+  bx.position.y=sz/2;
+  var r1=new THREE.Mesh(new THREE.BoxGeometry(sz*1.03,sz*1.03,sz*.14),gRib),r2=new THREE.Mesh(new THREE.BoxGeometry(sz*.14,sz*1.03,sz*1.03),gRib);
+  r1.position.y=r2.position.y=sz/2;
+  var b1=new THREE.Mesh(new THREE.TorusGeometry(.11,.035,6,12),gRib),b2=b1.clone();
+  b1.position.set(-.1,sz+.07,0);b1.rotation.z=.7;b2.position.set(.1,sz+.07,0);b2.rotation.z=-.7;
+  var ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sz*1.06,sz*1.06,sz*1.06)),new THREE.LineBasicMaterial({color:0xffe14d}));
+  ed.position.y=sz/2;
+  var halo=new THREE.Mesh(new THREE.BoxGeometry(sz*1.3,sz*1.3,sz*1.3),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:.35,side:THREE.BackSide,depthWrite:false}));
+  halo.position.y=sz/2;giftHalos.push(halo.material);
+  g.add(bx,r1,r2,b1,b2,ed,halo);
+  var sp=slotPos(gf.sl);
+  g.position.set(sp.r*Math.sin(sp.a),0,sp.r*Math.cos(sp.a));g.rotation.y=sp.a;g.userData.g=i;
+  return g;
+}
+function rebuildGifts(){
+  giftHalos=[];assignSlots();
+  while(giftGroup.children.length)giftGroup.remove(giftGroup.children[0]);
+  gifts.forEach(function(gf,i){if(gf.v==="admin"&&!editMode)return;giftGroup.add(makeGift(gf,i))});
+}
+var draft=[],MAXG=4,curGift=-1;
+function readImg(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();
+    im.onload=function(){var sc=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};
+    im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
+}
+function drawThumbs(){
+  var box=$("giftThumbs");box.textContent="";
+  draft.forEach(function(u,i){
+    var w=document.createElement("div");w.className="gthumb";
+    var im=document.createElement("img");im.src=u;im.alt="Gift image "+(i+1);
+    var x=document.createElement("button");x.type="button";x.className="gx";x.textContent="x";x.setAttribute("aria-label","Remove image");
+    x.onclick=function(){draft.splice(i,1);drawThumbs()};
+    w.appendChild(im);w.appendChild(x);box.appendChild(w);
+  });
+  $("giftCount").textContent=draft.length+"/"+MAXG+" images";
+}
+function addFiles(list){
+  var files=[].slice.call(list||[]).filter(function(f){return /^image\//.test(f.type)});
+  if(!files.length){$("giftErr").textContent="Those files are not images.";return}
+  var room=MAXG-draft.length;
+  $("giftErr").textContent=files.length>room?"Max "+MAXG+" images per gift.":"";
+  files.slice(0,room).forEach(function(f){readImg(f,function(u){if(u&&draft.length<MAXG){draft.push(u);drawThumbs()}})});
+}
+function openGiftWizard(){
+  draft=[];drawThumbs();setVis("giftVis","all");$("giftFrom").value="";$("giftNote").value="";$("giftErr").textContent="";
+  $("giftModal").classList.add("open");
+}
+function closeGiftWizard(){$("giftModal").classList.remove("open")}
+$("btnGift").onclick=openGiftWizard;
+$("btnGiftX").onclick=closeGiftWizard;$("btnGiftCancel").onclick=closeGiftWizard;
+$("dropZone").onclick=function(){$("giftFile").click()};
+$("giftFile").onchange=function(){addFiles(this.files);this.value=""};
+window.addEventListener("dragover",function(e){e.preventDefault();$("dropZone").classList.add("over")});
+window.addEventListener("dragleave",function(e){if(!e.relatedTarget)$("dropZone").classList.remove("over")});
+window.addEventListener("drop",function(e){
+  e.preventDefault();$("dropZone").classList.remove("over");
+  var fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;
+  if(!$("giftModal").classList.contains("open"))openGiftWizard();
+  addFiles(fl);
+});
+$("btnGiftWrap").onclick=function(){
+  if(!draft.length){$("giftErr").textContent="Add at least one image first.";return}
+  var n=gifts.length,gf={imgs:draft.slice(),f:$("giftFrom").value.trim(),m:$("giftNote").value.trim(),c:Math.floor(Math.random()*GC.length),v:getVis("giftVis")};
+  gifts.push(gf);
+  if(!save()){gifts.pop();$("giftErr").textContent="Storage is full. Try fewer or smaller images.";return}
+  rebuildGifts();closeGiftWizard();tree.rotation.y=-slotPos(gf.sl).a;vel=0;
+  $("statusLeft").textContent=(gf.v==="admin"?"Gift wrapped privately: only Vihaan Da Admin can see it":"Gift left under the tree!");
+};
+function openGiftView(i){
+  var gf=gifts[i];if(!gf)return;curGift=i;
+  $("gvFrom").textContent=(gf.f?gf.f+" left you a gift:":"A mystery gift!")+(gf.v==="admin"?" [Admin only]":"");
+  var g=$("gvGrid");g.textContent="";
+  gf.imgs.forEach(function(u){var im=document.createElement("img");im.src=u;im.alt="Gift image";im.onclick=function(){im.classList.toggle("big")};g.appendChild(im)});
+  $("gvNote").textContent=gf.m||"";$("gvNote").style.display=gf.m?"block":"none";
+  $("gvDel").style.display=editMode?"inline-block":"none";
+  $("giftView").classList.add("open");$("statusLeft").textContent="Opened a gift";
+}
+function closeGiftView(){$("giftView").classList.remove("open");$("statusLeft").textContent="Ready"}
+$("gvOk").onclick=closeGiftView;$("gvX").onclick=closeGiftView;
+$("giftView").addEventListener("click",function(e){if(e.target===this)closeGiftView()});
+$("gvDel").onclick=function(){if(!editMode||curGift<0)return;gifts.splice(curGift,1);curGift=-1;save();rebuildGifts();closeGiftView();$("statusLeft").textContent="Gift deleted"};
+
 var t0=performance.now();
 function loop(){
   requestAnimationFrame(loop);
   var t=(performance.now()-t0)/1000;
   var modalOpen=$("ornModal").classList.contains("open");
+  if(mode==="pick" && moveMode && !down){vel*=.94;tree.rotation.y+=vel}
   if(mode==="draw" && !down && !modalOpen){
     vel*=.94;
     tree.rotation.y+=vel+.0025;
@@ -1174,11 +1356,11 @@ function loop(){
   updateTrimmedNeedles();
   if(previewMesh){previewMesh.scale.setScalar(1+0.08*Math.sin(t*6))}
   lights.forEach(function(m,i){m.scale.setScalar(.75+.55*Math.abs(Math.sin(t*2.2+i*.7)))});
-  glow.intensity=1.5+.25*Math.sin(t*3);star.rotation.y=Math.sin(t)*.4;
+  glow.intensity=1.5+.25*Math.sin(t*3);giftHalos.forEach(function(m){m.opacity=.3+.2*Math.sin(t*3)});star.rotation.y=Math.sin(t)*.4;
   var p=sg2.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=.012;p[i]+=Math.sin(t+i)*.0015;if(p[i+1]<0)p[i+1]=11}
   sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam);updateTags();
 }
-rebuild();loop();
+rebuildGifts();rebuild();loop();
 })();
 </script>
 </body>
