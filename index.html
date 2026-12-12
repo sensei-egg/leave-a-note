@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My 3D Tree</title>
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/minecraftia">
+<link rel="stylesheet" href="https://fontlibrary.org//face/minecraftia">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap">
 <style>
 @font-face {
@@ -33,7 +35,7 @@
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 * {
   box-sizing: border-box;
-  font-family: 'Minecraftia', 'Pixelify Sans', 'Mojangles', monospace, sans-serif;
+  font-family: 'Minecraftia', 'MinecraftiaRegular', 'Pixelify Sans', 'Mojangles', monospace, sans-serif;
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
   font-smooth: never;
@@ -428,6 +430,23 @@ main > .win-window:not(.panel) { order: 2; position: sticky; top: 10px; }
   main { grid-template-columns: 1fr; }
   main > .win-window:not(.panel) { order: 0; position: static; }
   main > .win-window.panel { order: 1; margin-top: 12px; }
+}
+
+/* Minecraft-style nametag: flat HTML overlay above the canvas */
+.mc-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: 8px;
+  line-height: 1;
+  padding: 3px 4px;
+  color: #ffffff;
+  background: rgba(64, 64, 64, 0.62);
+  text-shadow: 1px 1px 0 #3f3f3f;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(-9999px, 0, 0);
 }
 </style>
 </head>
@@ -884,6 +903,31 @@ function makeDrawn(imgUrl,circleColor,isPreview){
   return g;
 }
 
+var tagLayer=document.createElement("div");
+tagLayer.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden";
+stage.appendChild(tagLayer);
+var tags=[],tv=new THREE.Vector3();
+function clearTags(){tags.forEach(function(t){tagLayer.removeChild(t.el)});tags=[]}
+function makeTag(name){
+  var el=document.createElement("div");
+  el.className="mc-tag";
+  el.textContent=name.length>16?name.slice(0,15)+"\u2026":name;
+  tagLayer.appendChild(el);
+  return el;
+}
+function updateTags(){
+  var cw=cv.clientWidth,ch=cv.clientHeight;
+  tags.forEach(function(t){
+    tv.set(0,.1,0);t.g.localToWorld(tv);
+    var f=Math.max(0,Math.min(1,(tv.z+.3)/1.2));
+    if(f<=0){t.el.style.opacity=0;return}
+    tv.project(cam);
+    var w=t.el.offsetWidth,h=t.el.offsetHeight;
+    t.el.style.opacity=f;
+    t.el.style.transform="translate3d("+Math.round((tv.x*.5+.5)*cw-w/2)+"px,"+Math.round((-tv.y*.5+.5)*ch-h-3)+"px,0)";
+  });
+}
+
 function isOverlappingExisting(candidatePos){
   for(var i=0;i<items.length;i++){
     var p=items[i].p;
@@ -969,9 +1013,11 @@ $("btnPin").onclick=function(){
 };
 
 function rebuild(){
+  clearTags();
   while(orns.children.length)orns.remove(orns.children[0]);
   items.forEach(function(o,i){
     var g=makeDrawn(o.img,o.bg||"#111111",false);
+    if(o.f)tags.push({el:makeTag(o.f),g:g});
     g.position.set(o.p[0],o.p[1],o.p[2]);
     g.rotation.y=Math.atan2(o.p[0],o.p[2]);
     g.userData.i=i;
@@ -1130,7 +1176,7 @@ function loop(){
   lights.forEach(function(m,i){m.scale.setScalar(.75+.55*Math.abs(Math.sin(t*2.2+i*.7)))});
   glow.intensity=1.5+.25*Math.sin(t*3);star.rotation.y=Math.sin(t)*.4;
   var p=sg2.attributes.position.array;for(var i=0;i<p.length;i+=3){p[i+1]-=.012;p[i]+=Math.sin(t+i)*.0015;if(p[i+1]<0)p[i+1]=11}
-  sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam);
+  sg2.attributes.position.needsUpdate=true;renderer.render(scene,cam);updateTags();
 }
 rebuild();loop();
 })();
